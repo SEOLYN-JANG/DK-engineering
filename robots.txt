@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://minhthutruong1006.github.io/DK-engineering/sitemap.xml
+Sitemap: https://www.dkenc.kr/sitemap.xml

@@ -6,7 +6,7 @@
 
 - 형식: JSON (`Content-Type: application/json`), 문자 UTF-8
 - 인증: `POST /api/login`이 준 토큰을 `Authorization: Bearer <token>`으로 보냄. 토큰이 없거나 만료면 **401** 응답 (관리자가 로그인 화면으로 돌아감)
-- CORS: 사이트 도메인(`https://minhthutruong1006.github.io`, 이후 정식 도메인)에서 `GET, POST, PATCH, DELETE, OPTIONS`와 `Authorization, Content-Type` 헤더 허용
+- CORS: 사이트 도메인(`https://www.dkenc.kr`)에서 `GET, POST, PATCH, DELETE, OPTIONS`와 `Authorization, Content-Type` 헤더 허용
 - `id`는 서버가 만드는 문자열(숫자여도 문자열로 응답), `created_at`은 ISO 8601
 - 수정·삭제 성공은 `200`(JSON) 또는 `204`(본문 없음) 둘 다 됨
 
@@ -60,7 +60,7 @@
 ```
 `google_verify`·`naver_verify`는 검색엔진이 HTML 원문에서만 확인하므로, 서버가 index.html `<head>`에
 `<meta name="google-site-verification" content="...">`, `<meta name="naver-site-verification" content="...">`로 직접 써 넣어야 합니다.
-정식 도메인을 연결하면 각 HTML의 `<!-- SEO -->` 블록(canonical·og:url·og:image), `sitemap.xml`, `robots.txt`의 `https://minhthutruong1006.github.io/DK-engineering/` 주소를 새 도메인으로 바꿔야 합니다.
+정식 도메인을 연결하면 각 HTML의 `<!-- SEO -->` 블록(canonical·og:url·og:image), `sitemap.xml`, `robots.txt`의 `https://www.dkenc.kr/` 주소를 새 도메인으로 바꿔야 합니다.
 지금은 페이지가 열릴 때 JS로 title·description·og 태그를 바꿉니다(구글은 반영, 네이버는 JS 반영이 약함).
 서버가 생기면 이 값을 HTML `<head>`에 직접 써 넣는 굽기 작업(저장 시 또는 주기적으로 GitHub에 커밋)을 붙이는 것을 권장합니다.
 

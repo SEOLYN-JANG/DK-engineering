@@ -1398,29 +1398,34 @@ html.lenis,html.lenis body{height:auto}
 }
 @media (max-width:1100px){.navLinks{display:none}}
 
-/* ===== 메인 진입 인트로: CI 로고 + 수평 불빛 (영상 없이 CSS만) ===== */
+/* ===== 메인 진입 인트로: CI 로고가 수면 위에 뜬 모습 (영상 없이 CSS만) ===== */
 :root{--dkLogo:url(img/logo/dk_symbol.svg)}
 html.introOn,html.introOn body{overflow:hidden}
 .fixIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse 75% 65% at 50% 50%,#fff 0%,#f7fafe 45%,#e9f1fa 100%);transition:opacity .7s ease,visibility .7s}
 .fixIntro.active{opacity:0;visibility:hidden}
 .fixIntro.done{display:none}
-.introStage{position:relative;width:100%;display:flex;align-items:center;justify-content:center}
-/* 수평 불빛: 가운데에서 양옆으로 퍼짐 */
-.introLine{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;opacity:0;transform:scaleX(0);pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(110,175,240,.35) 18%,rgba(90,165,240,.85) 38%,#fff 50%,rgba(90,165,240,.85) 62%,rgba(110,175,240,.35) 82%,rgba(255,255,255,0) 100%);filter:drop-shadow(0 0 4px rgba(80,160,240,.9)) drop-shadow(0 0 14px rgba(80,160,240,.55));animation:dkLine 1.4s .3s cubic-bezier(.2,.7,.2,1) forwards}
-.introLine::after{content:'';position:absolute;left:50%;top:50%;width:min(560px,70vw);height:60px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(150,205,255,.55),rgba(255,255,255,0))}
-/* 로고 안쪽을 흰색으로 채워 불빛이 로고 뒤로 지나가게 */
-.introBadge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#fff;opacity:0;animation:dkFade 1s .25s ease forwards}
-.introLogo,.introShine,.introBadge{width:clamp(200px,24vw,360px);aspect-ratio:1.454}
+/* 무대 높이 = 로고 높이. 반사까지 포함해 화면 가운데 오도록 위로 올림 */
+.introStage{--w:clamp(200px,24vw,360px);position:relative;width:100%;display:flex;justify-content:center;margin-bottom:calc(var(--w) / 1.454 * .7)}
+.introLogo,.introShine,.introReflect{width:var(--w);aspect-ratio:1.454}
 .introLogo{position:relative;z-index:1;display:block;height:auto;opacity:0;animation:dkLogoIn 1.3s .25s cubic-bezier(.2,.7,.2,1) forwards}
-/* 바닥 반사광 */
-.introStage::after{content:'';position:absolute;left:50%;top:50%;width:min(900px,90vw);height:min(260px,30vw);margin-top:clamp(60px,9vw,130px);transform:translateX(-50%);background:radial-gradient(closest-side,rgba(205,228,250,.6),rgba(255,255,255,0));opacity:0;animation:dkFade 1.2s .5s ease forwards}
+/* 수면: 로고 바로 아래 가로 불빛, 가운데에서 양옆으로 퍼짐 */
+.introLine{position:absolute;left:0;right:0;top:calc(100% + 10px);height:2px;opacity:0;transform:scaleX(0);pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(110,175,240,.35) 18%,rgba(90,165,240,.85) 38%,#fff 50%,rgba(90,165,240,.85) 62%,rgba(110,175,240,.35) 82%,rgba(255,255,255,0) 100%);filter:drop-shadow(0 0 4px rgba(80,160,240,.9)) drop-shadow(0 0 14px rgba(80,160,240,.55));animation:dkLine 1.4s .3s cubic-bezier(.2,.7,.2,1) forwards}
+.introLine::after{content:'';position:absolute;left:50%;top:50%;width:min(620px,80vw);height:70px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(150,205,255,.5),rgba(255,255,255,0))}
+/* 물에 비친 로고: 뒤집고 아래로 갈수록 흐려짐, 살짝 일렁임 */
+.introReflect{position:absolute;top:calc(100% + 16px);left:50%;margin-left:calc(var(--w) / -2);background:var(--dkLogo) center/contain no-repeat;transform:scaleY(-1);opacity:0;filter:blur(.6px);pointer-events:none;
+  -webkit-mask:linear-gradient(to top,rgba(0,0,0,.9) 0,rgba(0,0,0,.35) 35%,transparent 75%);mask:linear-gradient(to top,rgba(0,0,0,.9) 0,rgba(0,0,0,.35) 35%,transparent 75%);
+  animation:dkReflectIn 1.3s .7s ease forwards,dkRipple 3s 1s ease-in-out infinite}
+/* 수면 아래 옅은 물빛 */
+.introStage::after{content:'';position:absolute;left:50%;top:calc(100% + 10px);width:min(1000px,96vw);height:calc(var(--w) / 1.454 * 1.1);transform:translateX(-50%);background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(196,224,250,.55),rgba(255,255,255,0));opacity:0;animation:dkFade 1.2s .5s ease forwards;pointer-events:none}
 /* 로고 위를 한 번 지나가는 빛줄기 */
-.introShine{position:absolute;z-index:2;overflow:hidden;pointer-events:none;-webkit-mask:var(--dkLogo) center/contain no-repeat;mask:var(--dkLogo) center/contain no-repeat}
+.introShine{position:absolute;top:0;z-index:2;overflow:hidden;pointer-events:none;-webkit-mask:var(--dkLogo) center/contain no-repeat;mask:var(--dkLogo) center/contain no-repeat}
 .introShine::before{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));animation:dkShine 1s 1.5s ease-in-out forwards}
-@media (max-width:767px){.introLogo,.introShine,.introBadge{width:52vw}}
+@media (max-width:767px){.introStage{--w:52vw}}
 @keyframes dkFade{to{opacity:1}}
-@keyframes dkLogoIn{0%{opacity:0;transform:scale(.94);filter:blur(8px)}100%{opacity:1;transform:none;filter:blur(0)}}
+@keyframes dkLogoIn{0%{opacity:0;transform:translateY(-10px);filter:blur(8px)}100%{opacity:1;transform:none;filter:blur(0)}}
 @keyframes dkLine{0%{opacity:0;transform:scaleX(0)}20%{opacity:1}100%{opacity:1;transform:scaleX(1)}}
+@keyframes dkReflectIn{to{opacity:.3}}
+@keyframes dkRipple{0%,100%{transform:scaleY(-1) skewX(0)}50%{transform:scaleY(-.96) skewX(1.5deg)}}
 @keyframes dkShine{to{left:120%}}
 @media (prefers-reduced-motion:reduce){.fixIntro{display:none}}
 .hv .hvTit,.hv .hvCtrl,.hv .hvProg{transition:opacity .8s .2s}

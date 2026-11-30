@@ -1738,3 +1738,42 @@ html.introOn .hvSlide.on .hvTit .w>span{animation:none}
 /* 1번 탭: 영상 자막 구간에서 왼쪽 문구 숨김 */
 .hv .hvSlide.tOff .hvTit{opacity:0;transition:opacity .6s}
 .hv.tOff .hvCtrl{opacity:0;pointer-events:none;transition:opacity .6s}
+
+/* ===== 모바일 다듬기 (2026-11-30) ===== */
+@media (max-width:812px){
+  /* 전체메뉴: 1뎁스 줄바꿈 방지, 2뎁스 폭 확보 */
+  .allmenuWrap{padding:10px var(--pad) 110px}
+  .depth1{width:42%;gap:6px}
+  .depth1 a{font-size:21px;line-height:1.45;word-break:keep-all}
+  .depth1 li.act a{padding-left:8px}
+  .depth2{width:58%;padding-left:18px}
+  .depth2 a{font-size:15px;padding:6px 0;word-break:keep-all}
+  /* 푸터: 상호·대표 / TEL·FAX·메일 한 줄씩 */
+  .foot .bar{display:block;width:0;height:0;margin:0}
+  .foot address{font-size:13px}
+  /* 메인 Contact: TEL·FAX·메일 한 줄씩 */
+  .section8 .title p .sep{display:none}
+  .section8 .title p .ci{display:block}
+  /* 실적 필터: 세그먼트 균등 분할, 입력창 전체 폭 */
+  .filter{gap:10px}
+  .filter .seg{width:100%}
+  .filter .seg button{flex:1;padding:11px 6px;font-size:13px;line-height:1.3;word-break:keep-all}
+  .filter select{width:100%}
+  .filter input{min-width:0;width:100%}
+  /* 조직도: 절대배치 캔버스 대신 3열 그리드로 재배치 */
+  .orgCanvas{aspect-ratio:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;container-type:normal}
+  .orgCanvas svg{display:none}
+  .orgCanvas .oBox{position:static!important;width:auto!important;height:auto!important;min-height:54px;padding:10px 6px;border-radius:10px;font-size:13px!important;line-height:1.35;transform:none}
+  .orgCanvas .oBox.ani{transform:translateY(10px)}
+  .orgCanvas .oBox.ani.on,.orgCanvas .oBox.ani.on:hover{transform:none}
+  .orgCanvas .oBox.ceo{grid-column:1/-1;grid-row:1;justify-self:center;width:46%!important;font-size:15px!important;box-shadow:0 0 0 5px rgba(160,190,230,.45);animation:none}
+  .orgCanvas .oBox.dept{grid-row:2;border-width:1px;box-shadow:0 4px 10px -6px rgba(0,60,130,.35)}
+  .orgCanvas .oBox.sub{font-size:12px!important;min-height:44px}
+  .orgCanvas .oBox:nth-of-type(5){grid-column:2;grid-row:3}
+  .orgCanvas .oBox:nth-of-type(6){grid-column:2;grid-row:4}
+  .orgCanvas .oBox:nth-of-type(7){grid-column:3;grid-row:3}
+  .orgCanvas .oBox.biz{grid-row:5;font-size:14px!important;min-height:64px;box-shadow:0 0 0 3px rgba(160,190,230,.35)}
+  .orgCanvas .oBox:nth-of-type(8){grid-column:1}
+  .orgCanvas .oBox:nth-of-type(9){grid-column:2}
+  .orgCanvas .oBox:nth-of-type(10){grid-column:3}
+}

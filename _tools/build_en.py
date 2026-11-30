@@ -43,7 +43,7 @@ def tr(text, page):
     return None
 
 
-GLOBAL_RAW = [('/download/DK_bro_kr.pdf', '/download/DK_bro_en.pdf')]  # 원래 사이트의 영문 브로슈어
+GLOBAL_RAW = [('download/DK_bro_kr.pdf', 'download/DK_bro_en.pdf')]  # 영문 브로슈어(지명원)
 AFTER = [('051-722-0855', '+82-51-722-0855'), ('051-722-1330', '+82-51-722-1330')]  # 번역 뒤 해외용 전화번호 표기
 
 
@@ -90,7 +90,7 @@ def drop_echo_eyebrow(s):
 
 
 def fix_paths(s):
-    s = re.sub(r'\b(href|src|poster)="(assets/|favicon\.ico|site\.webmanifest)', r'\1="../\2', s)
+    s = re.sub(r'\b(href|src|poster)="(assets/|download/|favicon\.ico|site\.webmanifest)', r'\1="../\2', s)
     s = s.replace('url(assets/', 'url(../assets/')
     return s
 

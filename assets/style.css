@@ -1405,7 +1405,7 @@ html.introOn,html.introOn body{overflow:hidden}
 .fixIntro.active{opacity:0;visibility:hidden}
 .fixIntro.done{display:none}
 /* 무대 높이 = 로고 높이 */
-.introStage{--w:clamp(200px,24vw,360px);--h:calc(var(--w) / 1.454);position:relative;width:100%;display:flex;justify-content:center}
+.introStage{--w:clamp(240px,32vw,480px);--h:calc(var(--w) / 1.454);position:relative;width:100%;display:flex;justify-content:center}
 .introLogo,.introShine,.introReflect,.introBadge{width:var(--w);aspect-ratio:1.454}
 /* 로고 뒤 흰 빛무리 */
 .introStage::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--w) * 2.6);height:calc(var(--h) * 2.2);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.6) 45%,rgba(255,255,255,0));opacity:0;animation:dkFade 1s .2s ease forwards;pointer-events:none}
@@ -1422,7 +1422,7 @@ html.introOn,html.introOn body{overflow:hidden}
 /* 로고 위를 한 번 지나가는 빛줄기 */
 .introShine{position:absolute;top:0;z-index:2;overflow:hidden;pointer-events:none;-webkit-mask:var(--dkLogo) center/contain no-repeat;mask:var(--dkLogo) center/contain no-repeat}
 .introShine::before{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));animation:dkShine 1s 1.5s ease-in-out forwards}
-@media (max-width:767px){.introStage{--w:52vw}}
+@media (max-width:767px){.introStage{--w:64vw}}
 @keyframes dkFade{to{opacity:1}}
 @keyframes dkLogoIn{0%{opacity:0;transform:scale(.94);filter:blur(8px)}100%{opacity:1;transform:none;filter:blur(0)}}
 @keyframes dkLine{0%{opacity:0;transform:scaleX(0)}20%{opacity:1}100%{opacity:1;transform:scaleX(1)}}

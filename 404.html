@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>페이지를 찾을 수 없습니다 | 대경기술주식회사</title>
+<script>
+/* 옛 홈페이지(dkenc.kr) 주소로 들어온 방문자를 새 페이지로 보냄 */
+(function () {
+  var p = location.pathname.toLowerCase().replace(/\/+$/, '');
+  var map = {
+    '/main/index.html': '/', '/main': '/', '/index.html': '/', '/index.php': '/',
+    '/about/ceo.html': '/ceo.html', '/about/company.html': '/company.html', '/about/history.html': '/history.html',
+    '/about/organ.html': '/organ.html', '/about/certification.html': '/certification.html',
+    '/about/clients.html': '/clients.html', '/about/ci.html': '/ci.html',
+    '/business/nuclear.html': '/biz-nuclear.html', '/business/plant_ocean.html': '/biz-plant.html',
+    '/business/services.html': '/biz-services.html', '/business/performance.html': '/performance.html',
+    '/performance/design.html': '/perf-design.html', '/performance/nuclear_construction.html': '/perf-nuclear.html',
+    '/performance/plant_construction.html': '/perf-plant.html',
+    '/customer/inquiry.html': '/inquiry.html', '/customer/location.html': '/location.html',
+    '/ht_board/list.html': '/news.html', '/ht_board/press_list.html': '/press.html', '/ht_gallery/list.html': '/press.html'
+  };
+  var to = map[p];
+  if (!to) {
+    var dir = p.split('/')[1];
+    to = { about: '/ceo.html', business: '/performance.html', performance: '/performance.html', customer: '/inquiry.html', ht_board: '/news.html', ht_gallery: '/press.html', eng: '/en/' }[dir];
+  }
+  if (to) location.replace(to);
+})();
+</script>
+<style>
+html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif;background:#f4f8fe;color:#111}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+img{width:160px;height:auto}
+p{margin:0;color:#555}
+a{display:inline-block;margin-top:8px;padding:12px 22px;border-radius:24px;background:#006cb7;color:#fff;text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+<main>
+  <img src="/assets/img/logo/dk_symbol.svg" alt="대경기술주식회사">
+  <h1 style="margin:0;font-size:22px">페이지를 찾을 수 없습니다</h1>
+  <p>주소가 바뀌었거나 없는 페이지입니다.</p>
+  <a href="/">홈으로 가기</a>
+</main>
+</body>
+</html>

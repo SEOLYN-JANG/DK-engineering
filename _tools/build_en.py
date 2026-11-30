@@ -5,7 +5,7 @@
 import glob, html, io, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = 'https://minhthutruong1006.github.io/DK-engineering/'   # 정식 도메인 연결 시 SEO 블록과 함께 교체
+BASE = 'https://www.dkenc.kr/'   # 정식 도메인 연결 시 SEO 블록과 함께 교체
 HANGUL = re.compile(r'[가-힣]')
 D = json.load(io.open(os.path.join(ROOT, '_tools', 'en_dict.json'), encoding='utf-8'))
 
@@ -121,7 +121,7 @@ def lang_link(s, page, en):
 
 def main():
     os.makedirs(os.path.join(ROOT, 'en'), exist_ok=True)
-    pages = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, '*.html')))
+    pages = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, '*.html')) if not f.endswith('404.html'))  # 404는 옛 주소 넘김 전용
     for page in pages:
         path = os.path.join(ROOT, page)
         ko = io.open(path, encoding='utf-8').read()

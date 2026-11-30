@@ -1398,28 +1398,40 @@ html.lenis,html.lenis body{height:auto}
 }
 @media (max-width:1100px){.navLinks{display:none}}
 
-/* ===== 메인 진입 인트로 (두산에너빌리티 방식: 원형 창 → 전체 확장) ===== */
+/* ===== 메인 진입 인트로: CI 로고 + 빛 고리 (영상 없이 CSS만) ===== */
+:root{--dkLogo:url(img/logo/dk_symbol.svg)}
 html.introOn,html.introOn body{overflow:hidden}
-.fixIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;transition:background .3s}
-.fixIntro::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent max(33vh,16.2vw),#fff calc(max(33vh,16.2vw) + 1px));transition:transform 1s cubic-bezier(.6,0,.3,1)}
-.fixIntro.bgNone{background:transparent}
-.fixIntro.active::before{transform:scale(5)}
+.fixIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse 65% 55% at 50% 50%,#fff 0%,#e3f0fd 30%,#7fb3ec 70%,#2f7fd8 100%);transition:opacity .7s ease,visibility .7s}
+.fixIntro.active{opacity:0;visibility:hidden}
 .fixIntro.done{display:none}
-.introTxt{position:relative;z-index:1;display:block;font-size:clamp(40px,4.2vw,64px);font-weight:700;color:#fff;letter-spacing:.02em;text-shadow:0 2px 20px rgba(0,0,0,.25)}
-.introTxt span{position:relative;display:inline-block;opacity:0}
-.fixIntro.bgNone .introTxt span:nth-child(odd){animation:introTextDown 1.5s cubic-bezier(.63,.01,.67,0) forwards}
-.fixIntro.bgNone .introTxt span:nth-child(even){animation:introTextUp 1.5s cubic-bezier(.63,.01,.67,0) forwards}
-.fixIntro.active .introTxt{opacity:0;visibility:hidden;transition:.3s}
-@keyframes introTextDown{0%{opacity:0;filter:blur(10px);top:-30px}60%{opacity:0;top:-25px}100%{opacity:1;filter:blur(0);top:0}}
-@keyframes introTextUp{0%{opacity:0;top:30px;filter:blur(10px)}60%{opacity:0;top:25px}100%{opacity:1;filter:blur(0);top:0}}
+.fixIntro::after{content:'';position:absolute;left:50%;top:64%;width:90vw;height:24vh;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,0));opacity:0;animation:dkFade 1.2s .4s ease forwards}
+.introStage{position:relative;width:min(1100px,90vw);aspect-ratio:2/1;display:flex;align-items:center;justify-content:center}
+.introRings{position:absolute;inset:0;transform:rotate(-6deg) scaleY(.46);pointer-events:none}
+.introRing{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);opacity:0;background:conic-gradient(from 0deg,rgba(255,255,255,.5) 0 40%,rgba(220,240,255,.9) 66%,#fff 82%,rgba(255,255,255,.5) 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - var(--t)),#000 calc(100% - var(--t) + 1px),#000 99%,transparent 100%);mask:radial-gradient(closest-side,transparent calc(100% - var(--t)),#000 calc(100% - var(--t) + 1px),#000 99%,transparent 100%);filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #fff) drop-shadow(0 0 22px rgba(90,170,255,.9));animation:dkRingIn .9s var(--d) ease forwards,dkSpin var(--s) var(--d) cubic-bezier(.25,.6,.3,1) forwards}
+.introRing.r1{width:92%;aspect-ratio:1;--t:4px;--d:.35s;--s:2.6s}
+.introRing.r2{width:80%;aspect-ratio:1;--t:2px;--d:.5s;--s:2.4s;animation-direction:normal,reverse}
+.introRing.r3{width:104%;aspect-ratio:1;--t:1.5px;--d:.65s;--s:2.8s}
+.introFlare{position:absolute;right:8%;top:28%;width:220px;height:220px;margin:-110px -110px 0 0;opacity:0;pointer-events:none;background:radial-gradient(circle,#fff 0 4%,rgba(255,255,255,.85) 7%,rgba(170,215,255,.35) 22%,rgba(255,255,255,0) 50%),linear-gradient(90deg,transparent 0,rgba(255,255,255,.9) 50%,transparent 100%) center/100% 2px no-repeat,linear-gradient(0deg,transparent 20%,rgba(255,255,255,.7) 50%,transparent 80%) center/2px 60% no-repeat;animation:dkFlare 1.6s 1.1s ease-out forwards}
+.introLogo,.introShine{width:clamp(200px,27vw,400px);aspect-ratio:1.454}
+.introLogo{position:relative;z-index:1;display:block;height:auto;opacity:0;filter:drop-shadow(0 6px 24px rgba(0,60,130,.18));animation:dkLogoIn 1.3s .25s cubic-bezier(.2,.7,.2,1) forwards}
+.introGlow{position:absolute;left:50%;top:50%;width:52%;aspect-ratio:1.5;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));opacity:0;animation:dkFade 1s .2s ease forwards}
+.introShine{position:absolute;z-index:2;overflow:hidden;pointer-events:none;-webkit-mask:var(--dkLogo) center/contain no-repeat;mask:var(--dkLogo) center/contain no-repeat}
+.introShine::before{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));animation:dkShine 1s 1.5s ease-in-out forwards}
+@media (max-width:767px){
+  .introStage{width:100vw}
+  .introRings{transform:rotate(-6deg) scaleY(.62)}
+  .introLogo,.introShine{width:52vw}
+  .introFlare{width:150px;height:150px;margin:-75px -75px 0 0;top:24%}
+}
+@keyframes dkFade{to{opacity:1}}
+@keyframes dkLogoIn{0%{opacity:0;transform:scale(.92);filter:blur(8px)}100%{opacity:1;transform:none;filter:blur(0) drop-shadow(0 6px 24px rgba(0,60,130,.18))}}
+@keyframes dkRingIn{to{opacity:1}}
+@keyframes dkSpin{from{transform:translate(-50%,-50%) rotate(-120deg)}to{transform:translate(-50%,-50%) rotate(240deg)}}
+@keyframes dkFlare{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.1)}100%{opacity:.85;transform:scale(1)}}
+@keyframes dkShine{to{left:120%}}
 @media (prefers-reduced-motion:reduce){.fixIntro{display:none}}
 .hv .hvTit,.hv .hvCtrl,.hv .hvProg{transition:opacity .8s .2s}
 html.introOn .hv .hvTit,html.introOn .hv .hvCtrl,html.introOn .hv .hvProg,body:has(.fixIntro:not(.done)) .hv .hvTit,body:has(.fixIntro:not(.done)) .hv .hvCtrl,body:has(.fixIntro:not(.done)) .hv .hvProg{opacity:0;transition:none}
-.introLogo{position:relative;z-index:1;display:block;width:clamp(150px,11vw,210px);height:auto;opacity:0;filter:drop-shadow(0 2px 16px rgba(0,0,0,.25))}
-.fixIntro.bgNone .introLogo{animation:introLogoIn 1.5s cubic-bezier(.63,.01,.67,0) forwards}
-.fixIntro.active .introLogo{opacity:1;animation:introLogoOut .3s forwards}
-@keyframes introLogoOut{to{opacity:0}}
-@keyframes introLogoIn{0%{opacity:0;filter:blur(10px) drop-shadow(0 2px 16px rgba(0,0,0,.25));transform:translateY(-20px)}60%{opacity:0;transform:translateY(-16px)}100%{opacity:1;filter:blur(0) drop-shadow(0 2px 16px rgba(0,0,0,.25));transform:none}}
 
 /* ===== 메인 히어로: 탭형 영상 슬라이드 (두산에너빌리티 방식) ===== */
 .hv::after{display:none}

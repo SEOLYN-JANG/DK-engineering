@@ -217,20 +217,19 @@
   dim();
 })();
 
-/* 메인 진입 인트로: 0.5초 원형 창 열림 → 2.8초 확장 → 3.4초 종료 */
+/* 메인 진입 인트로: 0~2.9초 로고·빛 연출 → 0.7초 페이드아웃 → 3.6초 종료 후 히어로 시작 */
 (function () {
   var el = document.querySelector('.fixIntro');
   if (!el) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('done'); document.documentElement.classList.remove('introOn'); return; }
   var root = document.documentElement;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('done'); root.classList.remove('introOn'); return; }
   root.classList.add('introOn');
-  setTimeout(function () { el.classList.add('bgNone'); }, 500);
-  setTimeout(function () { el.classList.add('active'); }, 2800);
+  setTimeout(function () { el.classList.add('active'); }, 2900);
   setTimeout(function () {
     el.classList.add('done');
     root.classList.remove('introOn');
     if (window.hvStart) window.hvStart();
-  }, 3400);
+  }, 3600);
 })();
 
 /* 메인 히어로 탭 슬라이드: 영상 길이만큼 진행 막대가 차고 다음 탭으로 */

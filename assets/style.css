@@ -1755,11 +1755,12 @@ html.introOn .hvSlide.on .hvTit .w>span{animation:none}
 @media (max-width:812px){
   /* 전체메뉴: 1뎁스 줄바꿈 방지, 2뎁스 폭 확보 */
   .allmenuWrap{padding:10px var(--pad) 110px}
-  .depth1{width:42%;gap:6px}
-  .depth1 a{font-size:21px;line-height:1.45;word-break:keep-all}
-  .depth1 li.act a{padding-left:8px}
-  .depth2{width:58%;padding-left:18px}
-  .depth2 a{font-size:15px;padding:6px 0;word-break:keep-all}
+  .depth1{width:auto;max-width:52%;flex:0 0 auto;padding-right:16px;gap:8px}
+  .depth1 a{display:inline-block;font-size:18px;font-weight:600;line-height:1.4;letter-spacing:-.02em;white-space:nowrap;transition:color .2s}
+  .depth1 li.act a{padding-left:0}
+  .depth2{width:auto;flex:1 1 0;min-width:0;padding-left:16px}
+  .depth2 a{font-size:15px;line-height:1.4;padding:7px 0;word-break:keep-all;text-wrap:balance}
+  html[lang=en] .depth1 a{white-space:normal}
   /* 푸터: 상호·대표 / TEL·FAX·메일 한 줄씩 */
   .foot .bar{display:block;width:0;height:0;margin:0}
   .foot address{font-size:13px}
@@ -1788,4 +1789,9 @@ html.introOn .hvSlide.on .hvTit .w>span{animation:none}
   .orgCanvas .oBox:nth-of-type(8){grid-column:1}
   .orgCanvas .oBox:nth-of-type(9){grid-column:2}
   .orgCanvas .oBox:nth-of-type(10){grid-column:3}
+}
+/* 전체메뉴: 폭 360 미만 소형 폰 */
+@media (max-width:359px){
+  .depth1{max-width:58%}
+  .depth1 a{font-size:16px}
 }

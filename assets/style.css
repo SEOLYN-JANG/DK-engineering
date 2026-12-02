@@ -1807,3 +1807,29 @@ html.introOn .hvSlide.on .hvTit .w>span{animation:none}
 .pjGroup.fold.on .pjMore i::after{transform:rotate(0)}
 .pjGroup.fold.on .pjMore{border-bottom:1px solid #e6ebf0}
 @media (max-width:768px){.pjMore{padding:14px 4px}}
+
+/* 전기·제어반·모듈 제작: 지명원 7~8p 제작 실적 사진 */
+.mfgWrap{display:grid;grid-template-columns:repeat(4,1fr);gap:56px 20px}
+.mfgGrp{grid-column:span 4;min-width:0}
+.mfgGrp.c2{grid-column:span 2}.mfgGrp.c1{grid-column:span 1}
+.mfgGrp h4{font-family:'Poppins','Noto Sans KR',sans-serif;font-size:16px;font-weight:600;letter-spacing:.02em;color:#0a5fb4;line-height:1.4;padding-bottom:12px;margin-bottom:18px;border-bottom:1px solid #d5dde7;min-height:2.8em;display:flex;align-items:flex-end;word-break:keep-all}
+.mfgGrp ul{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px}
+.mfgGrp.c2 ul{grid-template-columns:repeat(2,1fr)}.mfgGrp.c1 ul{grid-template-columns:1fr}
+.mfgGrp li{min-width:0}
+.mfgGrp li.w2{grid-column:span 2}
+.mfgGrp figure{position:relative;aspect-ratio:3/2;overflow:hidden;background:#f3f5f8}
+.mfgGrp li.w2 figure{aspect-ratio:auto;height:0;padding-bottom:calc((100% - 20px) / 3)}
+.mfgGrp img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.mfgGrp li.w2 img{position:absolute;inset:0}
+.mfgGrp li:hover img{transform:scale(1.03)}
+.mfgGrp p{margin-top:12px;padding-left:12px;border-left:2px solid #0a5fb4;font-size:15px;font-weight:600;line-height:1.5;color:#1b2a3d;word-break:keep-all}
+.mfgGrp p small{display:block;font-size:13px;font-weight:400;color:#6b7888;margin-top:2px}
+@media (max-width:1100px){.mfgWrap{gap:44px 16px}.mfgGrp ul{gap:22px 16px}.mfgGrp li.w2 figure{padding-bottom:calc((100% - 16px) / 3)}}
+@media (max-width:768px){
+  .mfgWrap{grid-template-columns:repeat(2,1fr);gap:40px 12px}
+  .mfgGrp,.mfgGrp.c2{grid-column:span 2}.mfgGrp.c1{grid-column:span 1}
+  .mfgGrp ul,.mfgGrp.c2 ul{grid-template-columns:repeat(2,1fr);gap:20px 12px}
+  .mfgGrp li.w2 figure{padding-bottom:calc((100% - 12px) / 3)}
+  .mfgGrp h4{font-size:14px;margin-bottom:14px}
+  .mfgGrp p{font-size:13px;padding-left:10px}.mfgGrp p small{font-size:12px}
+}

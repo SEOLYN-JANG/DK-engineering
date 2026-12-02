@@ -1794,3 +1794,16 @@ html.introOn .hvSlide.on .hvTit .w>span{animation:none}
   .depth1{max-width:58%}
   .depth1 a{font-size:16px}
 }
+
+/* 실적 이전 연도 접기 */
+.pjGroup.fold .pjFoldBody{display:none}
+.pjGroup.fold.on .pjFoldBody{display:block}
+.pjMore{display:flex;align-items:center;justify-content:space-between;width:100%;padding:20px 8px;border:0;background:none;font:inherit;font-size:15px;color:#5a6878;cursor:pointer;text-align:left}
+.pjMore b{font-weight:500}
+.pjMore:hover b{color:var(--accent)}
+.pjMore i{position:relative;flex:none;width:14px;height:14px}
+.pjMore i::before,.pjMore i::after{content:"";position:absolute;left:0;top:6px;width:14px;height:2px;background:#0f2645;transition:transform .3s}
+.pjMore i::after{transform:rotate(90deg)}
+.pjGroup.fold.on .pjMore i::after{transform:rotate(0)}
+.pjGroup.fold.on .pjMore{border-bottom:1px solid #e6ebf0}
+@media (max-width:768px){.pjMore{padding:14px 4px}}

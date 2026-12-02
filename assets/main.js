@@ -309,13 +309,22 @@
     window.PERF.slice().sort(function (a, b) { return b[0].localeCompare(a[0]); }).forEach(function (p) {
       var y = p[0].slice(0, 4); if (!g[y]) { g[y] = []; ys.push(y); } g[y].push(p);
     });
-    box.innerHTML = ys.map(function (y) {
-      return '<div class="pjGroup"><h4 class="pjYear">' + y + '<span>' + L.n(g[y].length) + '</span></h4>' + g[y].map(function (p) {
+    /* 최근 2개 연도만 펼치고, 이전 연도는 'N건 보기'를 눌러야 열림 */
+    box.innerHTML = ys.map(function (y, yi) {
+      var fold = yi >= 2;
+      return '<div class="pjGroup' + (fold ? ' fold' : '') + '"><h4 class="pjYear">' + y + '<span>' + L.n(g[y].length) + '</span></h4>' +
+        (fold ? '<button type="button" class="pjMore" aria-expanded="false"><b>' + (en ? 'View ' : '') + L.n(g[y].length) + (en ? '' : ' 보기') + '</b><i></i></button><div class="pjFoldBody">' : '') + g[y].map(function (p) {
         return '<details class="pj"><summary><span class="ym">' + esc(p[0]) + '</span><span class="tt">' + esc(p[1]) + '</span><i></i></summary>' +
           (function (ph) { return ph ? '<div class="pjBody hasPics"><div class="pics">' + ph.map(function (u) { u = (document.documentElement.lang === 'en' ? '../' : '') + u; return '<a href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="" loading="lazy"></a>'; }).join('') + '</div>' : '<div class="pjBody">'; })((window.PJPHOTO || {})[p[1]]) + '<dl><div><dt>' + L.ym + '</dt><dd>' + esc(p[0]) + '</dd></div><div><dt>' + L.kind + '</dt><dd>' + KIND + '</dd></div>' +
           (p[2] ? '<div><dt>' + L.field + '</dt><dd>' + esc(FIELD[p[2]] || p[2]) + '</dd></div>' : '') + '</dl></div></details>';
-      }).join('') + '</div>';
+      }).join('') + (fold ? '</div>' : '') + '</div>';
     }).join('');
   };
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('.pjMore'); if (!b) return;
+    var grp = b.parentNode, on = grp.classList.toggle('on'), k = grp.querySelectorAll('.pj').length;
+    b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    b.querySelector('b').textContent = on ? (en ? 'Collapse' : '접기') : (en ? 'View ' : '') + L.n(k) + (en ? '' : ' 보기');
+  });
   window.yearRender();
 })();

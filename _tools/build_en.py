@@ -18,6 +18,7 @@ RAW = {
         ('name="제목"', 'name="Subject"'), ('name="문의내용"', 'name="Message"'), ('name="첨부"', 'name="Attachment"'),
         ("'자동등록방지 숫자가 일치하지 않습니다. 다시 입력해 주세요.'", "'The numbers do not match. Please try again.'"),
     ],
+    'video.html': [('assets/video/dk-promo-ko.mp4', 'assets/video/dk-promo-en.mp4'), ('assets/img/video-poster-ko.jpg', 'assets/img/video-poster-en.jpg'), ('<span>4분 47초</span>', '<span>5 min 8 sec</span>')],  # 홍보영상 영문판 별도 파일
     'company.html': [('<dt>주요 사업</dt>', '<dt>Main business</dt>')],  # 메뉴 '주요 사업'(Major Projects)과 뜻이 다름
     'performance.html': [
         ('<th>구분</th>', '<th>Category</th>'),  # 특허표의 '구분'(Status)과 뜻이 다름

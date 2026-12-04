@@ -1857,3 +1857,13 @@ html.lbOpen{overflow:hidden}
 .promoVideo video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1626}
 .promoVideo .vcap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:18px;padding-top:16px;border-top:1px solid #d5dde7;font-size:15px;color:#1b2a3d}
 .promoVideo .vcap b{font-weight:600}.promoVideo .vcap span{color:#6b7888;font-size:14px}
+
+/* 히어로 설명 문구 */
+.hvTit .hvInner{flex-direction:column;justify-content:flex-end;align-items:flex-start}
+.hvTit .hvSub{max-width:640px;margin-top:22px;font-size:18px;font-weight:300;line-height:1.75;color:rgba(255,255,255,.88);word-break:keep-all;text-wrap:pretty;text-shadow:0 1px 10px rgba(0,0,0,.5);opacity:0;transform:translateY(14px)}
+.hvSlide.on .hvTit .hvSub{animation:hvSubIn .8s ease .6s forwards}
+html.introOn .hvSlide.on .hvTit .hvSub{animation:none}
+@keyframes hvSubIn{to{opacity:1;transform:none}}
+@media (max-width:1600px){.hvTit .hvSub{font-size:17px;max-width:600px}}
+@media (max-width:1280px){.hvTit .hvSub{font-size:16px}}
+@media (max-width:812px){.hvTit .hvSub{font-size:14px;line-height:1.65;margin-top:14px;max-width:none;padding-right:8px}}

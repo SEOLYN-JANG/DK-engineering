@@ -1850,3 +1850,10 @@ html.lbOpen{overflow:hidden}
 .certLb .pv{left:20px;top:50%;margin-top:-26px}.certLb .pv::before{transform:translate(-30%,-50%) rotate(135deg)}
 .certLb .nx{right:20px;top:50%;margin-top:-26px}.certLb .nx::before{transform:translate(-70%,-50%) rotate(-45deg)}
 @media (max-width:768px){.certLb{padding:60px 14px}.certLb .pv,.certLb .nx{top:auto;bottom:14px;margin:0}.certLb img{max-height:calc(100vh - 190px)}}
+
+/* 홍보영상 */
+.promoVideo{max-width:1100px;margin:10px auto 0}
+.promoVideo .vbox{position:relative;aspect-ratio:16/9;background:#0b1626;overflow:hidden}
+.promoVideo video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1626}
+.promoVideo .vcap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:18px;padding-top:16px;border-top:1px solid #d5dde7;font-size:15px;color:#1b2a3d}
+.promoVideo .vcap b{font-weight:600}.promoVideo .vcap span{color:#6b7888;font-size:14px}

@@ -1833,3 +1833,20 @@ html.introOn .hvSlide.on .hvTit .w>span{animation:none}
   .mfgGrp h4{font-size:14px;margin-bottom:14px}
   .mfgGrp p{font-size:13px;padding-left:10px}.mfgGrp p small{font-size:12px}
 }
+
+/* 인증서 크게 보기 */
+.certGallery li{cursor:zoom-in}
+.certLb{position:fixed;inset:0;z-index:2000;background:rgba(10,18,30,.88);display:none;align-items:center;justify-content:center;padding:40px 90px}
+.certLb.on{display:flex}
+html.lbOpen{overflow:hidden}
+.certLb figure{margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center}
+.certLb img{max-width:min(760px,100%);max-height:calc(100vh - 140px);width:auto;height:auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.certLb figcaption{margin-top:14px;color:#fff;font-size:15px;text-align:center;line-height:1.5}
+.certLb button{position:absolute;background:none;border:0;cursor:pointer;width:52px;height:52px}
+.certLb button::before{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;border:solid #fff;border-width:0 2px 2px 0}
+.certLb .x{top:18px;right:22px}
+.certLb .x::before,.certLb .x::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:2px;background:#fff;border:0;transform:translate(-50%,-50%) rotate(45deg)}
+.certLb .x::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.certLb .pv{left:20px;top:50%;margin-top:-26px}.certLb .pv::before{transform:translate(-30%,-50%) rotate(135deg)}
+.certLb .nx{right:20px;top:50%;margin-top:-26px}.certLb .nx::before{transform:translate(-70%,-50%) rotate(-45deg)}
+@media (max-width:768px){.certLb{padding:60px 14px}.certLb .pv,.certLb .nx{top:auto;bottom:14px;margin:0}.certLb img{max-height:calc(100vh - 190px)}}

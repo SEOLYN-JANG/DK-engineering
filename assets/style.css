@@ -1954,4 +1954,4 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 @keyframes dkGoldIn{0%{opacity:0;transform:scale(.97)}100%{opacity:1;transform:none}}
 
 /* 건물 슬라이드: 모바일에서 간판이 화면 안에 오도록 */
-@media (max-width:767px){.hvSlide.bldg video{object-position:67.6% 50%}.hvSlide.bldg .hvTit{top:59%;height:auto}.hvSlide.bldg .hvTit h2{text-shadow:0 1px 14px rgba(0,0,0,.55)}.hv:has(.hvSlide.bldg.on) .hvCtrl{top:79%}}
+@media (max-width:767px){.hvSlide.bldg video{object-position:68.4% 50%}.hvSlide.bldg .hvTit{top:59%;height:auto}.hvSlide.bldg .hvTit h2{text-shadow:0 1px 14px rgba(0,0,0,.55)}.hv:has(.hvSlide.bldg.on) .hvCtrl{top:79%}}

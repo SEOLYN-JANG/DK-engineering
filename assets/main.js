@@ -239,9 +239,12 @@
   var slides = hv.querySelectorAll('.hvSlide'), tabs = hv.querySelectorAll('.hvTab'), play = hv.querySelector('.hvPlay');
   var cur = 0, paused = false, started = false, raf;
   function vid(i) { return slides[i].querySelector('video'); }
+  /* data-end: 영상 뒷부분을 쓰지 않을 때 그 시점에서 다음 슬라이드로 */
+  function endOf(i) { var e = parseFloat(slides[i].getAttribute('data-end')); var d = vid(i).duration; return e && (!d || e < d) ? e : d; }
   function tick() {
-    var v = vid(cur), p = v.duration ? Math.min(v.currentTime / v.duration, 1) : 0;
+    var v = vid(cur), lim = endOf(cur), p = lim ? Math.min(v.currentTime / lim, 1) : 0;
     if (tabs[cur]) tabs[cur].querySelector('i').style.width = (p * 100) + '%';
+    if (!paused && slides[cur].hasAttribute('data-end') && lim && v.currentTime >= lim) { go(cur + 1); }
     raf = requestAnimationFrame(tick);
   }
   function go(i) {
@@ -261,7 +264,7 @@
     var hideAt = parseFloat(s.getAttribute('data-hide-at'));
     /* 영상 자체 자막이 나오는 구간에서는 왼쪽 문구를 숨김 */
     if (hideAt) sv.addEventListener('timeupdate', function () { var off = i === cur && sv.currentTime >= hideAt; s.classList.toggle('tOff', off); hv.classList.toggle('tOff', off); });
-    sv.addEventListener('timeupdate', function () { if (i === cur && !paused && sv.duration && sv.currentTime >= sv.duration - 0.08) go(cur + 1); });
+    sv.addEventListener('timeupdate', function () { var lim = endOf(i); if (i === cur && !paused && lim && sv.currentTime >= lim - 0.08) go(cur + 1); });
   });
   tabs.forEach(function (t, i) { t.addEventListener('click', function () { if (i !== cur) go(i); }); });
   hv.querySelector('.hvPrev').addEventListener('click', function () { go(cur - 1); });

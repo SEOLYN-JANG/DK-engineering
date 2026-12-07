@@ -25,7 +25,7 @@ button{cursor:pointer}
 .top .right{display:flex;align-items:center;gap:16px;font-size:14px}
 .top .right a{color:var(--sub);text-decoration:none}
 .top .right a:hover{color:var(--accent)}
-.top .right button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font-size:13px}
+.top .right button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font-size:13px}
 .demo{background:#fff8e1;border-bottom:1px solid #f3e2a9;color:#7a5b00;font-size:13px;text-align:center;padding:9px 16px}
 
 .wrap{max-width:1200px;margin:0 auto;padding:36px 32px 80px}
@@ -329,7 +329,7 @@ td.ops a:hover{color:var(--accent)}
 </div>
 
 <script src="../assets/dk-config.js?v=8"></script>
-<script src="../assets/dk-api.js?v=8"></script>
+<script src="../assets/dk-api.js?v=9"></script>
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
@@ -356,17 +356,17 @@ td.ops a:hover{color:var(--accent)}
   function sortDesc(a, k) { return a.sort(function (x, y) { return String(y[k] || '').localeCompare(String(x[k] || '')); }); }
 
   // ---------- 로그인 ----------
-  function showLogin() { $('#login').hidden = false; $('#app').hidden = true; $('#logout').hidden = true; $('#who').textContent = ''; }
+  function showLogin() { $('#login').hidden = false; $('#app').hidden = true; $('#logout').hidden = true; if ($('#lockBtn')) $('#lockBtn').hidden = true; $('#who').textContent = ''; }
   function showApp() {
     var me = DK.me() || {};
-    $('#login').hidden = true; $('#app').hidden = false; $('#logout').hidden = false;
+    $('#login').hidden = true; $('#app').hidden = false; $('#logout').hidden = false; if ($('#lockBtn')) $('#lockBtn').hidden = false;
     $('#who').textContent = (me.name || '') + (me.login_id ? ' (' + me.login_id + ')' : '');
     go(cur);
   }
   $('#loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); $('#loginErr').textContent = '';
     var f = this;
-    DK.login(f.id.value.trim(), f.pw.value).then(function () { f.reset(); showApp(); }, function (err) { $('#loginErr').textContent = err.auth ? (DK.gh ? '관리자 키가 맞지 않거나 만료되었습니다.' : '아이디 또는 비밀번호가 맞지 않습니다.') : err.message; });
+    DK.login(f.id.value.trim(), f.pw.value).then(function () { f.reset(); showApp(); }, function (err) { $('#loginErr').textContent = err.auth ? (DK.gh && !f.id.value.trim() ? '관리자 키가 맞지 않거나 만료되었습니다.' : '아이디 또는 비밀번호가 맞지 않습니다.') : err.message; });
   });
   $('#logout').addEventListener('click', function () { DK.logout(); showLogin(); });
 
@@ -717,8 +717,18 @@ td.ops a:hover{color:var(--accent)}
   $('#demoBar').hidden = !DK.demo;
   if (DK.gh) { // 깃허브 저장 모드: 관리자 키 한 칸으로 로그인, 서버가 필요한 문의·설정 탭은 숨김
     var lf = $('#loginForm');
-    lf.id.required = false; lf.id.hidden = true; lf.pw.placeholder = '관리자 키'; lf.pw.autocomplete = 'off';
-    lf.querySelector('h1').insertAdjacentHTML('afterend', '<p class="note">처음 한 번만 관리자 키를 넣으면 이 브라우저에 저장됩니다. 공용 PC에서는 사용 후 로그아웃해 주세요.</p>');
+    lf.id.required = false; lf.pw.placeholder = '비밀번호 (처음 한 번은 관리자 키)';
+    lf.querySelector('h1').insertAdjacentHTML('afterend', '<p class="note">아이디·비밀번호로 로그인합니다. 비밀번호를 정하기 전에는 아이디 칸을 비우고 관리자 키를 넣어 주세요.</p>');
+    // 로그인 비밀번호 설정: 상단 버튼 → 패널
+    $('#logout').insertAdjacentHTML('beforebegin', '<button id="lockBtn" hidden>비밀번호 설정</button>');
+    $('#tabs').insertAdjacentHTML('beforebegin', '<div class="panel" id="lockPanel" hidden style="margin-bottom:28px"><h2>로그인 아이디·비밀번호 설정</h2><p class="note">긴 관리자 키 대신 쓸 아이디와 비밀번호를 정합니다. 키는 이 비밀번호로 암호화되어 저장됩니다. 비밀번호는 8자 이상, 영문·숫자를 섞어 주세요. 다시 저장하면 새 비밀번호로 바뀝니다.</p><form class="form" id="lockForm"><label>아이디<input name="id" required autocomplete="username"></label><label>비밀번호<input name="pw" type="password" required minlength="8" autocomplete="new-password"></label><label>비밀번호 확인<input name="pw2" type="password" required minlength="8" autocomplete="new-password"></label><div class="actions"><button type="button" class="btn" id="lockCancel">닫기</button><button class="btn primary">저장</button></div></form></div>');
+    $('#lockBtn').addEventListener('click', function () { $('#lockPanel').hidden = !$('#lockPanel').hidden; });
+    $('#lockCancel').addEventListener('click', function () { $('#lockPanel').hidden = true; });
+    $('#lockForm').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = this;
+      if (f.pw.value !== f.pw2.value) { toast('비밀번호 확인이 일치하지 않습니다'); return; }
+      DK.setLogin(f.id.value, f.pw.value).then(function () { f.reset(); $('#lockPanel').hidden = true; toast('저장했습니다. 다음부터 아이디·비밀번호로 로그인하세요'); }, fail);
+    });
     ['inq', 'set'].forEach(function (t) { var b = document.querySelector('#tabs button[data-t="' + t + '"]'); if (b) b.hidden = true; });
     $('#tabs').style.gridTemplateColumns = 'repeat(4,1fr)';
     cur = 'news';

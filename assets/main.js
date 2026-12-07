@@ -341,20 +341,3 @@
   });
   window.yearRender();
 })();
-
-/* 인증서 크게 보기 */
-(function () {
-  var g = document.querySelector('.certGallery'); if (!g) return;
-  var items = [].slice.call(g.querySelectorAll('li')); if (!items.length) return;
-  var en = document.documentElement.lang === 'en';
-  var box = document.createElement('div'); box.className = 'certLb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-  box.innerHTML = '<button type="button" class="x" aria-label="' + (en ? 'Close' : '닫기') + '"></button><button type="button" class="nv pv" aria-label="' + (en ? 'Previous' : '이전') + '"></button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="nv nx" aria-label="' + (en ? 'Next' : '다음') + '"></button>';
-  document.body.appendChild(box);
-  var img = box.querySelector('img'), cap = box.querySelector('figcaption'), cur = 0, last = null;
-  function show(i) { cur = (i + items.length) % items.length; var s = items[cur].querySelector('img'); img.src = s.src; img.alt = s.alt; cap.innerHTML = items[cur].querySelector('p').innerHTML; }
-  function open(i) { last = document.activeElement; show(i); box.classList.add('on'); document.documentElement.classList.add('lbOpen'); box.querySelector('.x').focus(); }
-  function close() { box.classList.remove('on'); document.documentElement.classList.remove('lbOpen'); if (last) last.focus(); }
-  items.forEach(function (li, i) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.addEventListener('click', function () { open(i); }); li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } }); });
-  box.addEventListener('click', function (e) { if (e.target === box || e.target.classList.contains('x')) close(); else if (e.target.classList.contains('pv')) show(cur - 1); else if (e.target.classList.contains('nx')) show(cur + 1); });
-  document.addEventListener('keydown', function (e) { if (!box.classList.contains('on')) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key === 'ArrowRight') show(cur + 1); });
-})();

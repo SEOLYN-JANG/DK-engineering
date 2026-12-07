@@ -217,19 +217,20 @@
   dim();
 })();
 
-/* 메인 진입 인트로: 0~2.9초 로고·빛 연출 → 0.7초 페이드아웃 → 3.6초 종료 후 히어로 시작 */
+/* 메인 진입 인트로: 0~2.9초 로고·빛 연출 → 히어로와 겹치며 1.5초 페이드아웃 → 4.4초 종료 */
 (function () {
   var el = document.querySelector('.fixIntro');
   if (!el) return;
   var root = document.documentElement;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('done'); root.classList.remove('introOn'); return; }
   root.classList.add('introOn');
-  setTimeout(function () { el.classList.add('active'); }, 2900);
+  /* 2.9초부터 히어로 첫 영상을 처음부터 재생하면서 인트로를 1.5초 동안 천천히 걷어냄 */
   setTimeout(function () {
-    el.classList.add('done');
     root.classList.remove('introOn');
     if (window.hvStart) window.hvStart();
-  }, 3600);
+    el.classList.add('active');
+  }, 2900);
+  setTimeout(function () { el.classList.add('done'); }, 4400);
 })();
 
 /* 메인 히어로 탭 슬라이드: 영상 길이만큼 진행 막대가 차고 다음 탭으로 */
@@ -288,12 +289,10 @@
   });
   window.hvStart = function () {
     if (started) return; started = true;
-    var v = vid(cur);
+    var v = vid(cur); try { v.currentTime = 0; } catch (e) {}
     var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
     tick();
   };
-  /* 인트로 원 안에서도 첫 영상이 움직이도록 바로 재생 */
-  (function () { var v0 = vid(0); var pr = v0.play(); if (pr && pr.catch) pr.catch(function () {}); })();
   if (!document.querySelector('.fixIntro') || !document.documentElement.classList.contains('introOn')) window.hvStart();
 })();
 

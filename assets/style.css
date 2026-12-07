@@ -1401,8 +1401,9 @@ html.lenis,html.lenis body{height:auto}
 /* ===== 메인 진입 인트로: 1번 시안(클린형) — 하늘색 배경, 로고 뒤 가로 불빛, 바닥 반사 ===== */
 :root{--dkLogo:url(img/logo/dk_symbol.svg)}
 html.introOn,html.introOn body{overflow:hidden}
-.fixIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse 58% 62% at 50% 47%,#fff 0%,#f4f8fe 22%,#d9e7f9 48%,#bcd4f2 72%,#9ec0ed 100%);transition:opacity .7s ease,visibility .7s}
+.fixIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse 58% 62% at 50% 47%,#fff 0%,#f4f8fe 22%,#d9e7f9 48%,#bcd4f2 72%,#9ec0ed 100%);transition:opacity 1.5s ease,visibility 1.5s}
 .fixIntro.active{opacity:0;visibility:hidden}
+.fixIntro.active .introStage{transform:scale(1.04);transition:transform 1.5s ease}
 .fixIntro.done{display:none}
 /* 무대 높이 = 로고 높이 */
 .introStage{--w:clamp(240px,32vw,480px);--h:calc(var(--w) / 1.454);position:relative;width:100%;display:flex;justify-content:center}
@@ -1430,7 +1431,7 @@ html.introOn,html.introOn body{overflow:hidden}
 @keyframes dkShine{to{left:120%}}
 @media (prefers-reduced-motion:reduce){.fixIntro{display:none}}
 .hv .hvTit,.hv .hvCtrl,.hv .hvProg{transition:opacity .8s .2s}
-html.introOn .hv .hvTit,html.introOn .hv .hvCtrl,html.introOn .hv .hvProg,body:has(.fixIntro:not(.done)) .hv .hvTit,body:has(.fixIntro:not(.done)) .hv .hvCtrl,body:has(.fixIntro:not(.done)) .hv .hvProg{opacity:0;transition:none}
+html.introOn .hv .hvTit,html.introOn .hv .hvCtrl,html.introOn .hv .hvProg,body:has(.fixIntro:not(.active)) .hv .hvTit,body:has(.fixIntro:not(.active)) .hv .hvCtrl,body:has(.fixIntro:not(.active)) .hv .hvProg{opacity:0;transition:none}
 
 /* ===== 메인 히어로: 탭형 영상 슬라이드 (두산에너빌리티 방식) ===== */
 .hv::after{display:none}
@@ -1951,3 +1952,6 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .fixIntro.gold .introReflect{display:none}
 .fixIntro.gold .introShine::before{left:-70%;width:50%;background:linear-gradient(90deg,rgba(255,250,230,0),rgba(255,251,236,.5) 50%,rgba(255,250,230,0));animation:dkShine 1.6s 1.3s cubic-bezier(.45,0,.25,1) forwards}
 @keyframes dkGoldIn{0%{opacity:0;transform:scale(.97)}100%{opacity:1;transform:none}}
+
+/* 건물 슬라이드: 모바일에서 간판이 화면 안에 오도록 */
+@media (max-width:767px){.hvSlide.bldg video{object-position:71% 50%}.hvSlide.bldg .hvTit{top:59%;height:auto}.hvSlide.bldg .hvTit h2{text-shadow:0 1px 14px rgba(0,0,0,.55)}.hv:has(.hvSlide.bldg.on) .hvCtrl{top:79%}}

@@ -175,7 +175,7 @@
         content: v('문의내용', 'Message'),
         status: 0
       };
-      if (DK.demo) { DK.inquiries.create(d); return; } // 미리보기: 기록만 남기고 기존 메일 전송 그대로
+      if (DK.demo || DK.gh) { if (DK.demo) DK.inquiries.create(d); return; } // 미리보기: 기록만 남기고 기존 메일 전송 그대로
       e.preventDefault();
       var btn = form.querySelector('.sendBtn'); btn.disabled = true;
       DK.inquiries.create(d).then(function () {

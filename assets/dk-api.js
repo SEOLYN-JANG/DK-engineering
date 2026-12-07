@@ -1,4 +1,4 @@
-// 사이트·관리자 공용 데이터 연결부. DK_API가 있으면 서버 REST, 없으면 localStorage 미리보기.
+// 사이트·관리자 공용 데이터 연결부. DK_API가 있으면 서버 REST, DK_GH가 있으면 GitHub 저장소, 둘 다 없으면 localStorage 미리보기.
 (function () {
   var BASE = (window.DK_API || '').replace(/\/$/, '');
   var LS = 'dk_demo_';
@@ -10,6 +10,119 @@
   function token() { return ssGet('dk_token'); }
   function newId() { return String(Date.now()) + Math.floor(Math.random() * 1000); }
   function fail(msg) { return Promise.reject(new Error(msg)); }
+
+  // ---------- 깃허브 저장 모드 (DK_API 없이 DK_GH가 있을 때) ----------
+  // 게시글·실적·SEO = 저장소 data/*.json, 사진·첨부 = assets/uploads/. 관리자가 저장하면 GitHub에 커밋되고 1~2분 뒤 사이트에 반영.
+  // 방문자는 정적 파일 /data/*.json 을 읽고, 관리자(관리자 키 보유)는 GitHub API로 최신본을 읽고 씀.
+  var GH = !BASE && window.DK_GH && window.DK_GH.repo ? window.DK_GH : null;
+  var GH_KEY = 'dk_gh_key';
+  function ghKey() { try { return localStorage.getItem(GH_KEY) || ''; } catch (e) { return ''; } }
+  function ghKeySet(v) { try { if (v) localStorage.setItem(GH_KEY, v); else localStorage.removeItem(GH_KEY); } catch (e) {} }
+  function b64enc(str) {
+    var b = typeof str === 'string' ? new TextEncoder().encode(str) : str, s = '';
+    for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function b64dec(b) {
+    var s = atob(String(b).replace(/\s/g, '')), u = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return new TextDecoder().decode(u);
+  }
+  function ghReq(method, path, body, key) {
+    return fetch('https://api.github.com/repos/' + GH.repo + path, {
+      method: method, cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + (key || ghKey()), Accept: 'application/vnd.github+json' },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      if (r.status === 401) { ghKeySet(''); var e = new Error('관리자 키가 맞지 않거나 만료되었습니다'); e.auth = true; throw e; }
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) {
+        var e = new Error(r.status === 403 ? '관리자 키에 쓰기 권한이 없습니다' : r.status === 404 ? '저장소를 찾지 못했습니다(관리자 키 권한 확인)' : '저장 실패 (' + r.status + ') ' + (j.message || ''));
+        e.status = r.status; throw e;
+      });
+      return r.status === 204 ? null : r.json();
+    });
+  }
+  var BR = (GH && GH.branch) || 'main';
+  function ghRead(file) {
+    return fetch('https://api.github.com/repos/' + GH.repo + '/contents/' + file + '?ref=' + BR, {
+      cache: 'no-store', headers: { Authorization: 'Bearer ' + ghKey(), Accept: 'application/vnd.github+json' }
+    }).then(function (r) {
+      if (r.status === 404) return { sha: null, data: [] };
+      if (r.status === 401) { ghKeySet(''); var e = new Error('관리자 키가 맞지 않거나 만료되었습니다'); e.auth = true; throw e; }
+      if (!r.ok) throw new Error('불러오기 실패 (' + r.status + ')');
+      return r.json().then(function (j) { return { sha: j.sha, data: JSON.parse(b64dec(j.content) || '[]') }; });
+    });
+  }
+  function ghWrite(file, data, sha, msg) {
+    var b = { message: msg, branch: BR, content: b64enc(JSON.stringify(data, null, 1) + '\n') };
+    if (sha) b.sha = sha;
+    return ghReq('PUT', '/contents/' + file, b);
+  }
+  // 읽고 → 고치고 → 쓰기. 그사이 다른 사람이 저장해 충돌(409·422)이면 최신본으로 한 번 더.
+  function ghEdit(file, fn, msg) {
+    function once() { return ghRead(file).then(function (f) { var r = fn(f.data); return ghWrite(file, r.data, f.sha, msg).then(function () { return r.out; }); }); }
+    return once().catch(function (e) { if (e.status === 409 || e.status === 422) return once(); throw e; });
+  }
+  function staticRead(file) { // 방문자용: 배포된 정적 파일 (1분 단위로 캐시 무시)
+    return fetch('/' + file + '?v=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+  }
+  function ghCol(col) {
+    var file = 'data/' + col + '.json';
+    function all() { return ghKey() ? ghRead(file).then(function (f) { return f.data; }) : staticRead(file); }
+    return {
+      list: function (q) {
+        return all().then(function (a) {
+          return (a || []).filter(function (x) { return !q || Object.keys(q).every(function (k) { return x[k] === q[k]; }); });
+        });
+      },
+      create: function (d) {
+        return ghEdit(file, function (a) {
+          d = Object.assign({ id: newId(), created_at: new Date().toISOString() }, d);
+          a.unshift(d); return { data: a, out: d };
+        }, col + ': 등록 ' + (d.title || ''));
+      },
+      update: function (id, d) {
+        return ghEdit(file, function (a) {
+          return { data: a.map(function (x) { return x.id === id ? Object.assign({}, x, d) : x; }), out: null };
+        }, col + ': 수정 ' + (d.title || id));
+      },
+      remove: function (id) {
+        return ghEdit(file, function (a) {
+          return { data: a.filter(function (x) { return x.id !== id; }), out: null };
+        }, col + ': 삭제 ' + id);
+      }
+    };
+  }
+  var ghSeo = GH ? {
+    list: function () { return ghCol('seo').list(); },
+    save: function (page, d) {
+      return ghEdit('data/seo.json', function (a) {
+        a = a.filter(function (x) { return x.page !== page; }); a.push(Object.assign({ page: page }, d)); return { data: a, out: null };
+      }, 'seo: ' + page);
+    },
+    reset: function (page) {
+      return ghEdit('data/seo.json', function (a) { return { data: a.filter(function (x) { return x.page !== page; }), out: null }; }, 'seo: 되돌림 ' + page);
+    }
+  } : null;
+  function ghUpload(file, name) {
+    name = name || file.name || 'file';
+    if (file.size > 25 * 1024 * 1024) return fail('25MB 이하 파일만 올릴 수 있습니다');
+    var d = new Date(), ym = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2);
+    var ext = (name.match(/\.[A-Za-z0-9]{1,5}$/) || [''])[0].toLowerCase();
+    var base = name.slice(0, name.length - ext.length).replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    var path = 'assets/uploads/' + ym + '/' + Date.now().toString(36) + (base ? '-' + base : '') + ext;
+    return new Promise(function (ok, no) {
+      var fr = new FileReader();
+      fr.onload = function () { ok(String(fr.result).split(',')[1] || ''); };
+      fr.onerror = function () { no(new Error('파일을 읽지 못했습니다')); };
+      fr.readAsDataURL(file);
+    }).then(function (b64) {
+      return ghReq('PUT', '/contents/' + path, { message: 'upload: ' + name, branch: BR, content: b64 });
+    }).then(function () {
+      // url = 사이트 주소(배포 1~2분 뒤 열림). preview = 지금 이 화면에서 바로 보이는 임시 주소(저장할 때 지워짐)
+      return { url: '/' + path, name: name, size: file.size, preview: URL.createObjectURL(file) };
+    });
+  }
 
   function req(method, path, body) {
     var h = { 'Content-Type': 'application/json' };
@@ -53,7 +166,7 @@
       remove: function (id) { return req('DELETE', '/api/' + col + '/' + encodeURIComponent(id)); }
     };
   }
-  var mk = BASE ? rest : demo;
+  var mk = BASE ? rest : GH ? ghCol : demo;
 
   // ---------- 미리보기 모드 계정 (브라우저 저장, 보안용 아님. 서버가 붙으면 서버 계정 사용) ----------
   var DEMO_ID = 'test', DEMO_PW = 'test1234';
@@ -126,14 +239,22 @@
   };
 
   window.DK = {
-    demo: !BASE,
-    inquiries: mk('inquiries'),
+    demo: !BASE && !GH,
+    gh: !!GH,
+    inquiries: BASE ? rest('inquiries') : demo('inquiries'), // 문의는 공개 저장소에 두지 않음
     perf: mk('perf'),
     posts: mk('posts'),
-    accounts: BASE ? rest('accounts') : demoAccounts,
+    accounts: BASE ? rest('accounts') : GH ? { list: function () { return Promise.resolve([]); }, create: function () { return fail('관리자 키 방식에서는 계정을 따로 만들지 않습니다'); }, update: function () { return fail('관리자 키 방식에서는 계정을 따로 만들지 않습니다'); }, remove: function () { return fail('관리자 키 방식에서는 계정을 따로 만들지 않습니다'); } } : demoAccounts,
     settings: settings,
-    seo: seo,
+    seo: GH ? ghSeo : seo,
     login: function (id, pw) {
+      if (GH) { // 비밀번호 칸 = 관리자 키(GitHub 토큰). 이 저장소에 쓰기 권한이 있는지 확인
+        var k = String(pw || id || '').trim();
+        return ghReq('GET', '', null, k).then(function (j) {
+          if (!j || !j.permissions || !j.permissions.push) { var e = new Error('이 관리자 키에는 쓰기 권한이 없습니다'); throw e; }
+          ghKeySet(k);
+        });
+      }
       if (BASE) {
         return req('POST', '/api/login', { id: id, pw: pw }).then(function (r) {
           ssSet('dk_token', r.token); ssSet('dk_me', JSON.stringify(r.user || { login_id: id, name: id }));
@@ -149,16 +270,18 @@
       });
     },
     logout: function () {
+      if (GH) { ghKeySet(''); return; }
       if (BASE && token()) req('POST', '/api/logout').catch(function () {});
       ssSet('dk_token', null); ssSet('dk_me', null);
     },
-    loggedIn: function () { return !!token(); },
-    me: function () { try { return JSON.parse(ssGet('dk_me')) || null; } catch (e) { return null; } },
+    loggedIn: function () { return GH ? !!ghKey() : !!token(); },
+    me: function () { if (GH) return ghKey() ? { name: '관리자' } : null; try { return JSON.parse(ssGet('dk_me')) || null; } catch (e) { return null; } },
     esc: function (s) {
       return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
     },
     // 파일 업로드 → { url, name, size }. 서버: POST /api/upload, 미리보기: data URL(브라우저 저장 한도 약 5MB)
     upload: function (file, name) {
+      if (GH) return ghUpload(file, name);
       name = name || file.name || 'file';
       if (BASE) {
         var fd = new FormData(); fd.append('file', file, name);

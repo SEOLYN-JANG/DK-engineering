@@ -328,8 +328,8 @@ td.ops a:hover{color:var(--accent)}
   </div>
 </div>
 
-<script src="../assets/dk-config.js?v=7"></script>
-<script src="../assets/dk-api.js?v=7"></script>
+<script src="../assets/dk-config.js?v=8"></script>
+<script src="../assets/dk-api.js?v=8"></script>
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
@@ -366,7 +366,7 @@ td.ops a:hover{color:var(--accent)}
   $('#loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); $('#loginErr').textContent = '';
     var f = this;
-    DK.login(f.id.value.trim(), f.pw.value).then(function () { f.reset(); showApp(); }, function (err) { $('#loginErr').textContent = err.auth ? '아이디 또는 비밀번호가 맞지 않습니다.' : err.message; });
+    DK.login(f.id.value.trim(), f.pw.value).then(function () { f.reset(); showApp(); }, function (err) { $('#loginErr').textContent = err.auth ? (DK.gh ? '관리자 키가 맞지 않거나 만료되었습니다.' : '아이디 또는 비밀번호가 맞지 않습니다.') : err.message; });
   });
   $('#logout').addEventListener('click', function () { DK.logout(); showLogin(); });
 
@@ -537,7 +537,7 @@ td.ops a:hover{color:var(--accent)}
     toast('사진을 올리는 중…');
     a.reduce(function (p, f) {
       return p.then(function () { return shrink(f); }).then(function (bl) { return DK.upload(bl, (f.name || 'image').replace(/\.\w+$/, '') + '.jpg'); }).then(function (r) {
-        ed.focus(); document.execCommand('insertHTML', false, '<p><img src="' + esc(r.url) + '" alt=""></p><p><br></p>');
+        ed.focus(); document.execCommand('insertHTML', false, '<p><img src="' + esc(r.url) + '"' + (r.preview ? ' srcset="' + esc(r.preview) + '"' : '') + ' alt=""></p><p><br></p>'); // srcset = 사이트 반영 전 미리보기, 저장할 때 지워짐
       });
     }, Promise.resolve()).then(function () { toast('사진을 넣었습니다'); }, fail);
   }
@@ -715,6 +715,15 @@ td.ops a:hover{color:var(--accent)}
   resetAcct();
 
   $('#demoBar').hidden = !DK.demo;
+  if (DK.gh) { // 깃허브 저장 모드: 관리자 키 한 칸으로 로그인, 서버가 필요한 문의·설정 탭은 숨김
+    var lf = $('#loginForm');
+    lf.id.required = false; lf.id.hidden = true; lf.pw.placeholder = '관리자 키'; lf.pw.autocomplete = 'off';
+    lf.querySelector('h1').insertAdjacentHTML('afterend', '<p class="note">처음 한 번만 관리자 키를 넣으면 이 브라우저에 저장됩니다. 공용 PC에서는 사용 후 로그아웃해 주세요.</p>');
+    ['inq', 'set'].forEach(function (t) { var b = document.querySelector('#tabs button[data-t="' + t + '"]'); if (b) b.hidden = true; });
+    $('#tabs').style.gridTemplateColumns = 'repeat(4,1fr)';
+    cur = 'news';
+    $('#demoBar').textContent = '저장하면 홈페이지에 바로 게시됩니다. 사이트 화면에 보이기까지 1~2분 걸립니다.'; $('#demoBar').hidden = false;
+  }
   if (DK.loggedIn()) showApp(); else showLogin();
 })();
 </script>

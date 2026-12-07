@@ -1956,3 +1956,4 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 }
 @media (prefers-reduced-motion:reduce){.kv *,.kog *{transition:none!important;animation:none!important}}
 .kogRow.div .c{display:flex}.kogRow.div .hd{flex:1}
+html.lbOpen .btnTop{opacity:0!important;visibility:hidden!important}

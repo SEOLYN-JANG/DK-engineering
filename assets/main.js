@@ -247,7 +247,7 @@
   function holdOf(i) { return parseFloat(slides[i].getAttribute('data-hold')) || 0; }
   function tick() {
     var v = vid(cur), lim = endOf(cur), hold = holdOf(cur), now = performance.now();
-    var cut = slides[cur].hasAttribute('data-end') && lim && v.currentTime >= lim;
+    var cut = slides[cur].hasAttribute('data-end') && lim && (v.currentTime >= lim || v.ended);
     if (cut && !paused) {
       if (!v.paused) v.pause();
       holdT += holdLast ? (now - holdLast) / 1000 : 0;
@@ -272,7 +272,8 @@
   }
   slides.forEach(function (s, i) {
     var sv = s.querySelector('video');
-    sv.addEventListener('ended', function () { if (i === cur) go(cur + 1); });
+    /* 머무는 시간(data-hold)이 있는 슬라이드는 영상이 끝까지 가도 바로 넘기지 않고 tick이 머문 뒤 넘김 */
+    sv.addEventListener('ended', function () { if (i === cur && !holdOf(i)) go(cur + 1); });
     var hideAt = parseFloat(s.getAttribute('data-hide-at'));
     /* 영상 자체 자막이 나오는 구간에서는 왼쪽 문구를 숨김 */
     if (hideAt) sv.addEventListener('timeupdate', function () { var off = i === cur && sv.currentTime >= hideAt; s.classList.toggle('tOff', off); hv.classList.toggle('tOff', off); });

@@ -119,7 +119,7 @@
           grp = after ? after.nextElementSibling : rl.firstElementChild;
         }
         var item = '<details class="pj"><summary><span class="ym">' + esc(ym) + '</span><span class="tt">' + esc(x.title) + '</span><i></i></summary><div class="pjBody"><dl>' +
-          '<div><dt>' + (en ? 'Period' : '수행기간') + '</dt><dd>' + esc(st) + ' – ' + esc(x.end || '') + '</dd></div>' +
+          '<div><dt>' + (en ? 'Period' : '수행기간') + '</dt><dd>' + esc(st) + ' ~ ' + esc(x.end || '') + '</dd></div>' +
           (x.agency ? '<div><dt>' + (en ? 'Agency' : '전담기관') + '</dt><dd>' + esc(x.agency) + '</dd></div>' : '') + '</dl></div></details>';
         var before = null;
         grp.querySelectorAll('details.pj').forEach(function (p) { var s2 = p.querySelector('.ym'); if (!before && s2 && s2.textContent < ym) before = p; });

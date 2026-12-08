@@ -1978,3 +1978,13 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .hvTit h2{text-shadow:0 2px 20px rgba(0,0,0,.38)}
 .hvTit .hvSub{font-weight:400;color:rgba(255,255,255,.96);text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 16px rgba(0,0,0,.5)}
 @media (max-width:812px){.hvSlide::after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.52) 62%,rgba(0,0,0,.3) 100%)}}
+
+/* 첫 슬라이드 야경 사진: 확대 없이 사진 전체가 보이게(세로 맞춤·오른쪽 정렬). 왼쪽 글씨 자리는 같은 사진을 흐리고 어둡게 이어 붙임 */
+.hvPhoto{position:absolute;inset:0;overflow:hidden;background:#17143a;opacity:0;transition:opacity .7s ease;container-type:size}
+.hvSlide.photoOn .hvPhoto{opacity:1}
+.hvPhoto .bg{position:absolute;inset:0;background:url(img/hero-night.jpg?v=1) left center/auto 100% no-repeat;filter:blur(36px) brightness(.72);transform:scale(1.14);transform-origin:left center}
+.hvPhoto .ph{position:absolute;top:0;right:0;height:100%;width:calc(100cqh * 1.4993);background:url(img/hero-night.jpg?v=1) center/100% 100% no-repeat;-webkit-mask:linear-gradient(90deg,transparent 0,#000 19%);mask:linear-gradient(90deg,transparent 0,#000 19%)}
+.hvSlide.photoOn .hvPhoto .ph{animation:hvPhDrift 4.6s linear forwards}
+@keyframes hvPhDrift{from{transform:translateX(18px)}to{transform:none}}
+/* 화면이 사진보다 좁으면(휴대폰·세로 태블릿) 사진을 꽉 채우고 밝은 플랜트 쪽이 보이게 */
+@media (max-aspect-ratio:3/2){.hvPhoto .bg{display:none}.hvPhoto .ph{right:auto;left:calc(50cqw - 100cqh * 1.4993 * .56);-webkit-mask:none;mask:none}}

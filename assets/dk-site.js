@@ -74,21 +74,74 @@
     DK.perf.list().then(function (a) {
       if (!a || !a.length) return;
       a.forEach(function (x) {
-        PERF.push([x.cat === 'design' ? '설계 & 엔지니어링' : '원자력 & 플랜트공사', x.field || '발전 플랜트', x.ym, x.title]);
+        if (x.cat !== 'design' && x.cat !== 'nuclear') return;
+        PERF.push([x.cat === 'design' ? '설계·엔지니어링' : '발전·플랜트 시공·정비', x.field || '발전 플랜트', x.ym, x.title]);
       });
       PERF.sort(function (p, q) { return q[2].localeCompare(p[2]); });
       window.perfRender();
     }, quiet);
   }
 
+  // ---------- 전기·제어반·모듈 제작 사진 (perf-plant.html) — 같은 이름의 묶음에 붙이고, 없으면 맨 위에 새 묶음 ----------
+  var mfg = document.querySelector('.mfgWrap');
+  if (mfg) {
+    DK.perf.list({ cat: 'plant' }).then(function (a) {
+      (a || []).slice().reverse().forEach(function (x) {
+        if (!x.img) return;
+        var grp = null, name = String(x.group || '').trim();
+        mfg.querySelectorAll('.mfgGrp').forEach(function (g) { var h = g.querySelector('h4'); if (h && h.textContent.trim() === name) grp = g; });
+        if (!grp) {
+          mfg.insertAdjacentHTML('afterbegin', '<section class="mfgGrp c4"><h4>' + esc(name) + '</h4><ul></ul></section>');
+          grp = mfg.firstElementChild;
+        }
+        grp.querySelector('ul').insertAdjacentHTML('afterbegin', '<li><figure><img src="' + esc(x.img) + '" alt="' + esc(x.title) + '" loading="lazy"></figure><p>' + esc(x.title) + '</p></li>');
+      });
+    }, quiet);
+  }
+
+  // ---------- 원자력·에너지 기술개발 과제 (rnd.html) — 시작 연도 묶음에 연월 순서대로 끼움 ----------
+  var rl = document.querySelector('.pjList:not([data-cat])');
+  if (rl && document.querySelector('details.pj')) {
+    DK.perf.list({ cat: 'rnd' }).then(function (a) {
+      if (!a || !a.length) return;
+      var en = document.documentElement.lang === 'en';
+      a.forEach(function (x) {
+        var st = String(x.start || ''), ym = st.slice(0, 7), y = st.slice(0, 4);
+        if (!/^\d{4}\.\d{2}/.test(ym) || !x.title) return;
+        var grp = null, after = null;
+        rl.querySelectorAll('.pjGroup').forEach(function (g) {
+          var gy = (g.querySelector('.pjYear') || {}).firstChild; gy = gy ? String(gy.textContent).trim() : '';
+          if (gy === y) grp = g; else if (gy > y) after = g;
+        });
+        if (!grp) {
+          var html = '<div class="pjGroup"><h4 class="pjYear">' + y + '<span></span></h4></div>';
+          if (after) after.insertAdjacentHTML('afterend', html); else rl.insertAdjacentHTML('afterbegin', html);
+          grp = after ? after.nextElementSibling : rl.firstElementChild;
+        }
+        var item = '<details class="pj"><summary><span class="ym">' + esc(ym) + '</span><span class="tt">' + esc(x.title) + '</span><i></i></summary><div class="pjBody"><dl>' +
+          '<div><dt>' + (en ? 'Period' : '수행기간') + '</dt><dd>' + esc(st) + ' – ' + esc(x.end || '') + '</dd></div>' +
+          (x.agency ? '<div><dt>' + (en ? 'Agency' : '전담기관') + '</dt><dd>' + esc(x.agency) + '</dd></div>' : '') + '</dl></div></details>';
+        var before = null;
+        grp.querySelectorAll('details.pj').forEach(function (p) { var s2 = p.querySelector('.ym'); if (!before && s2 && s2.textContent < ym) before = p; });
+        if (before) before.insertAdjacentHTML('beforebegin', item); else grp.insertAdjacentHTML('beforeend', item);
+        var n = grp.querySelectorAll('details.pj').length, sp = grp.querySelector('.pjYear span');
+        if (sp) sp.textContent = en ? n + (n > 1 ? ' projects' : ' project') : n + '건';
+      });
+      if (window.dkPjBadges) window.dkPjBadges();
+    }, quiet);
+  }
+
   // ---------- 소식 / 보도자료 게시판 (news.html, press.html) ----------
   var board = document.querySelector('.boardTable[data-board]');
   if (board) {
-    var PER = 10, all = [], view = [], pageNo = 1, pageCount = 1;
+    var GAL = board.dataset.board === 'news'; // 회사뉴스는 행사 사진 위주라 갤러리형
+    var PER = GAL ? 9 : 10, all = [], view = [], pageNo = 1, pageCount = 1;
     var body = board.querySelector('tbody');
     board.insertAdjacentHTML('beforebegin', '<div class="bbsTop"><span class="bbsCount">' + T.total + ' <b>0</b>' + T.count + '</span><form class="bbsSearch" role="search"><input type="search" placeholder="' + T.search + '" aria-label="' + T.searchAria + '"><button>' + T.searchBtn + '</button></form></div>');
     board.insertAdjacentHTML('afterend', '<div class="bbsPager" hidden></div><div class="postView" hidden></div>');
-    var top = board.previousElementSibling, pager = board.nextElementSibling, pv = pager.nextElementSibling;
+    var top = board.previousElementSibling, pager = board.nextElementSibling, pv = pager.nextElementSibling, gal = null;
+    if (GAL) { board.hidden = true; board.insertAdjacentHTML('afterend', '<ul class="bbsGallery"></ul>'); gal = board.nextElementSibling; }
+    function thumb(h) { var d = document.createElement('div'); d.innerHTML = DK.clean(h || ''); var i = d.querySelector('img'); return i ? i.getAttribute('src') : ''; }
     var input = top.querySelector('input');
     function text(h) { var d = document.createElement('div'); d.innerHTML = DK.clean(h || ''); return d.textContent; }
     function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round((n || 0) / 1024)) + 'KB'; }
@@ -102,7 +155,11 @@
       var rows = view.slice((pageNo - 1) * PER, pageNo * PER);
       var left = view.filter(function (x) { return !x.pinned; }).length, nos = {};
       view.forEach(function (x) { if (!x.pinned) nos[x.id] = left--; }); // 공지 제외 최신글이 가장 큰 번호
-      body.innerHTML = rows.length ? rows.map(function (x) {
+      if (GAL) gal.innerHTML = rows.length ? rows.map(function (x) {
+        var t = thumb(x.body);
+        return '<li><a href="?id=' + encodeURIComponent(x.id) + '" data-id="' + DK.esc(x.id) + '"><div class="th' + (t ? '' : ' noimg') + '">' + (t ? '<img src="' + DK.esc(t) + '" alt="" loading="lazy">' : '') + '</div><strong>' + DK.esc(x.title) + '</strong><span>' + DK.esc(x.date) + '</span></a></li>';
+      }).join('') : '<li class="empty">' + (q ? T.noResult : T.noPost) + '</li>';
+      else body.innerHTML = rows.length ? rows.map(function (x) {
         var no = x.pinned ? '<span class="pin">' + T.notice + '</span>' : nos[x.id];
         var clip = x.files && x.files.length ? '<i class="clip" title="' + T.files + '">' + T.file + '</i>' : '';
         return '<tr class="bRow' + (x.pinned ? ' pinned' : '') + '"><td class="no">' + no + '</td><td class="tit"><a href="?id=' + encodeURIComponent(x.id) + '" data-id="' + DK.esc(x.id) + '">' + DK.esc(x.title) + '</a>' + clip + '</td><td>' + DK.esc(x.author) + '</td><td class="date">' + DK.esc(x.date) + '</td></tr>';
@@ -118,7 +175,7 @@
       var i = -1;
       seq.forEach(function (x, k) { if (x.id === id) i = k; });
       var on = i >= 0;
-      board.hidden = top.hidden = on; pv.hidden = !on; pager.hidden = on || pageCount < 2;
+      board.hidden = GAL || on; top.hidden = on; if (gal) gal.hidden = on; pv.hidden = !on; pager.hidden = on || pageCount < 2;
       if (!on) return;
       var x = seq[i], prev = seq[i + 1], next = seq[i - 1];
       var files = (x.files || []).map(function (f) {
@@ -152,9 +209,9 @@
 
     top.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); pageNo = 1; list(); });
     input.addEventListener('search', function () { pageNo = 1; list(); });
-    pager.addEventListener('click', function (e) { var b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; pageNo = +b.dataset.p; list(); board.scrollIntoView({ block: 'start' }); });
+    pager.addEventListener('click', function (e) { var b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; pageNo = +b.dataset.p; list(); (gal || board).scrollIntoView({ block: 'start' }); });
     document.addEventListener('click', function (e) {
-      var a = e.target.closest('.boardTable a[data-id], .postView a[data-id], .postView .btnList');
+      var a = e.target.closest('.boardTable a[data-id], .bbsGallery a[data-id], .postView a[data-id], .postView .btnList');
       if (!a) return;
       e.preventDefault(); go(a.dataset.id || '');
     });

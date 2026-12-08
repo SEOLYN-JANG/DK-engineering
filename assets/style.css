@@ -1956,3 +1956,19 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 
 /* 건물 슬라이드: 모바일에서 간판이 화면 안에 오도록 */
 @media (max-width:767px){.hvSlide.bldg video{object-position:68.4% 50%}.hvSlide.bldg .hvTit{top:59%;height:auto}.hvSlide.bldg .hvTit h2{text-shadow:0 1px 14px rgba(0,0,0,.55)}.hv:has(.hvSlide.bldg.on) .hvCtrl{top:79%}}
+
+/* 회사뉴스 갤러리형: 각진 사진 + 제목·날짜, 카드 박스 없이 가는 선 */
+.bbsGallery{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 32px;border-top:2px solid #111;padding-top:40px}
+.bbsGallery[hidden]{display:none!important}
+.bbsGallery li{min-width:0}
+.bbsGallery a{display:block;color:#111;text-decoration:none}
+.bbsGallery .th{aspect-ratio:4/3;overflow:hidden;background:#f1f3f6}
+.bbsGallery .th img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.bbsGallery a:hover .th img{transform:scale(1.04)}
+.bbsGallery .th.noimg{background:#f1f3f6 url(img/logo/dk_symbol.svg) center/22% no-repeat;opacity:.9}
+.bbsGallery strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:18px;padding-top:16px;border-top:1px solid #e3e6eb;font-size:18px;font-weight:600;line-height:1.5;word-break:keep-all;transition:color .2s}
+.bbsGallery a:hover strong{color:var(--accent)}
+.bbsGallery span{display:block;margin-top:8px;font:14px 'Poppins',sans-serif;color:#888}
+.bbsGallery li.empty{grid-column:1/-1;padding:80px 0;text-align:center;color:#999}
+@media (max-width:1024px){.bbsGallery{grid-template-columns:repeat(2,1fr);gap:44px 24px}}
+@media (max-width:600px){.bbsGallery{grid-template-columns:1fr;gap:40px;padding-top:28px}.bbsGallery strong{font-size:17px}}

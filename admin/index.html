@@ -41,6 +41,7 @@ button{cursor:pointer}
 .form{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px}
 .form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#444}
 .form .w2{grid-column:span 2}.form .w4{grid-column:1/-1}
+.form [hidden]{display:none!important}
 .form input,.form select,.form textarea{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px}
 .form textarea{height:auto;min-height:160px;padding:12px;line-height:1.7;resize:vertical}
 .form input:focus,.form select:focus,.form textarea:focus{outline:2px solid rgba(0,98,177,.2);border-color:var(--accent)}
@@ -167,7 +168,7 @@ td.ops a:hover{color:var(--accent)}
   <nav class="tabs" id="tabs">
     <button data-t="inq" class="on">고객 문의 <span class="badge" id="inqBadge" hidden></span></button>
     <button data-t="perf">수행실적</button>
-    <button data-t="news">회사 뉴스</button>
+    <button data-t="news">회사뉴스</button>
     <button data-t="press">보도자료</button>
     <button data-t="seo">SEO</button>
     <button data-t="set">설정</button>
@@ -185,23 +186,32 @@ td.ops a:hover{color:var(--accent)}
     </div>
   </section>
 
-  <!-- 주요 실적 -->
+  <!-- 수행실적 -->
   <section data-v="perf" hidden>
     <div class="panel">
       <h2 id="perfFormTitle">실적 등록</h2>
       <form class="form" id="perfForm">
-        <label>구분<select name="cat" required><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·제어반·모듈 제작</option></select></label>
-        <label>분야<select name="field"><option>발전 플랜트</option><option>일반건설</option></select></label>
-        <label>수행 연월<input name="ym" type="month" required></label>
-        <label>&nbsp;<span style="font-weight:400;color:#888;font-size:12px;line-height:44px">해당 실적 페이지와 전체 실적 목록에 함께 표시</span></label>
-        <label class="w4">공사 / 용역명<input name="title" required maxlength="200" placeholder="예: 고리 2호기 안전정지 케이블 화재방호체 설치 설계 용역"></label>
+        <label>구분 (사이트 메뉴)<select name="cat" required><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·제어반·모듈 제작</option><option value="rnd">원자력·에너지 기술개발</option></select></label>
+        <label data-for="dn">분야<select name="field"><option>발전 플랜트</option><option>일반건설</option></select></label>
+        <label data-for="dn">수행 연월<input name="ym" type="month" required></label>
+        <p class="note" data-for="dn" style="margin:28px 0 0">해당 페이지의 연도별 실적 목록과 '전체 실적 목록'에 함께 나옵니다.</p>
+        <label class="w4" data-for="dn">공사 / 용역명<input name="title" required maxlength="200" placeholder="예: 고리 2호기 안전정지 케이블 화재방호체 설치 설계 용역"></label>
+        <label class="w2" data-for="plant">사진 묶음 제목<input name="group" list="mfgGroups" required maxlength="80" placeholder="목록에서 고르거나 새 제목 입력"><datalist id="mfgGroups"><option value="전기 / 계장분야 제작"><option value="제작 및 설치"><option value="MODULE"><option value="ELECTRICAL &amp; INSTRUMENTATION (E&amp;I) HOUSE"><option value="CCR MODULE"><option value="COMBINED CYCLE POWER PLANT"><option value="PETROCHEMICAL PLANT"></datalist></label>
+        <div class="w2 imgPick" data-for="plant"><span class="lbl">사진</span><div class="pick"><img class="og" id="mfgPrev" alt="" hidden><button type="button" class="btn small" id="mfgPickBtn">사진 선택</button><input type="file" id="mfgFile" accept="image/*" hidden></div></div>
+        <label class="w4" data-for="plant">사진 설명<input name="caption" required maxlength="200" placeholder="예: 한울 3,4호기 PCS 제어모듈 제작"></label>
+        <p class="note w4" data-for="plant" style="margin:0">'전기·제어반·모듈 제작' 페이지의 같은 제목 묶음 맨 앞에 붙고, 새 제목이면 맨 위에 새 묶음으로 나옵니다.</p>
+        <label class="w4" data-for="rnd">과제명<input name="rtitle" required maxlength="200" placeholder="예: (SMR보조기기) SPACE코드 연계형 SMR &amp; IC TEST-BED 플랫폼 개발"></label>
+        <label data-for="rnd">수행 시작일<input name="start" type="date" required></label>
+        <label data-for="rnd">수행 종료일<input name="end" type="date" required></label>
+        <label class="w2" data-for="rnd">전담기관<input name="agency" maxlength="80" placeholder="예: 부산테크노파크"></label>
+        <p class="note w4" data-for="rnd" style="margin:0">'원자력·에너지 기술개발' 페이지의 해당 연도 목록에 들어가고, 종료일 전까지 '진행중' 표시가 자동으로 붙습니다.</p>
         <div class="actions"><button type="button" class="btn" id="perfCancel" hidden>취소</button><button class="btn primary">등록</button></div>
       </form>
     </div>
     <div class="panel">
       <h2>등록한 실적 <small id="perfCount"></small></h2>
-      <div class="toolbar"><select id="perfCat"><option value="">전체 구분</option><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·제어반·모듈 제작</option></select><span class="cnt">기존 홈페이지 실적은 페이지에 그대로 있고, 여기서 등록한 것만 목록에 나옵니다.</span></div>
-      <table><thead><tr><th>연월</th><th>구분</th><th class="hm">분야</th><th>공사 / 용역명</th><th></th></tr></thead><tbody id="perfList"></tbody></table>
+      <div class="toolbar"><select id="perfCat"><option value="">전체 구분</option><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·제어반·모듈 제작</option><option value="rnd">원자력·에너지 기술개발</option></select><span class="cnt">기존 홈페이지 실적은 페이지에 그대로 있고, 여기서 등록한 것만 목록에 나옵니다.</span></div>
+      <table><thead><tr><th>연월</th><th>구분</th><th class="hm">분야·묶음·기관</th><th>이름</th><th></th></tr></thead><tbody id="perfList"></tbody></table>
     </div>
   </section>
 
@@ -328,15 +338,15 @@ td.ops a:hover{color:var(--accent)}
   </div>
 </div>
 
-<script src="../assets/dk-config.js?v=8"></script>
-<script src="../assets/dk-api.js?v=9"></script>
+<script src="../assets/dk-config.js?v=9"></script>
+<script src="../assets/dk-api.js?v=10"></script>
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
   var esc = DK.esc;
-  var CAT = { design: '설계·엔지니어링', nuclear: '발전·플랜트 시공·정비', plant: '전기·제어반·모듈 제작' };
+  var CAT = { design: '설계·엔지니어링', nuclear: '발전·플랜트 시공·정비', plant: '전기·제어반·모듈 제작', rnd: '원자력·에너지 기술개발' };
   var ST = ['신규', '확인', '답변 완료'];
-  var BOARD = { news: '회사 뉴스', press: '보도자료' };
+  var BOARD = { news: '회사뉴스', press: '보도자료' };
   var cur = 'inq', board = 'news', inqs = [], openInq = null, editPerf = null, editPost = null;
 
   function toast(m) {
@@ -432,32 +442,65 @@ td.ops a:hover{color:var(--accent)}
     DK.inquiries.remove(openInq.id).then(function () { toast('삭제했습니다'); closeDrawer(); loadInq(); }, fail);
   });
 
-  // ---------- 주요 실적 ----------
-  var perfs = [];
+  // ---------- 수행실적 (구분 = 사이트 메뉴 4개, 구분마다 그 페이지 형식대로 입력) ----------
+  var perfs = [], mfgImg = '';
+  function catKind(c) { return c === 'plant' || c === 'rnd' ? c : 'dn'; }
+  function syncPerfForm() {
+    var k = catKind($('#perfForm').cat.value);
+    document.querySelectorAll('#perfForm [data-for]').forEach(function (el) {
+      var on = el.dataset.for === k; el.hidden = !on;
+      el.querySelectorAll('input,select').forEach(function (i) { i.disabled = !on; });
+    });
+  }
+  $('#perfForm').cat.addEventListener('change', syncPerfForm);
+  function setMfgImg(url, preview) { mfgImg = url || ''; var p = $('#mfgPrev'); p.hidden = !mfgImg; if (mfgImg) p.src = preview || ('..' + mfgImg); }
+  $('#mfgPickBtn').addEventListener('click', function () { $('#mfgFile').click(); });
+  $('#mfgFile').addEventListener('change', function () {
+    var file = this.files[0]; this.value = ''; if (!file) return;
+    toast('사진을 올리는 중…');
+    shrink(file).then(function (bl) { return DK.upload(bl, (file.name || 'image').replace(/\.\w+$/, '') + '.jpg'); }).then(function (r) { setMfgImg(r.url, r.preview); toast('사진을 올렸습니다'); }, fail);
+  });
   function loadPerf() { DK.perf.list().then(function (a) { perfs = sortDesc(a || [], 'ym'); renderPerf(); }, fail); }
   function renderPerf() {
     var c = $('#perfCat').value, a = perfs.filter(function (x) { return !c || x.cat === c; });
     $('#perfCount').textContent = a.length + '건';
     $('#perfList').innerHTML = a.length ? a.map(function (x) {
-      return '<tr><td class="num">' + esc(x.ym) + '</td><td><span class="chip c">' + esc(CAT[x.cat] || x.cat) + '</span></td><td class="hm">' + esc(x.field) + '</td><td>' + esc(x.title) + '</td><td class="ops"><button data-e="' + esc(x.id) + '">수정</button><button class="del" data-d="' + esc(x.id) + '">삭제</button></td></tr>';
+      var when = x.cat === 'rnd' ? (x.start || '') : x.cat === 'plant' ? '-' : (x.ym || '');
+      var sub = x.cat === 'plant' ? x.group : x.cat === 'rnd' ? x.agency : x.field;
+      var name = (x.cat === 'plant' && x.img ? '<img src="..' + esc(x.img) + '" alt="" style="width:56px;height:38px;object-fit:cover;vertical-align:middle;margin-right:10px">' : '') + esc(x.title);
+      return '<tr><td class="num">' + esc(when) + '</td><td><span class="chip c">' + esc(CAT[x.cat] || x.cat) + '</span></td><td class="hm">' + esc(sub || '') + '</td><td>' + name + '</td><td class="ops"><button data-e="' + esc(x.id) + '">수정</button><button class="del" data-d="' + esc(x.id) + '">삭제</button></td></tr>';
     }).join('') : '<tr><td colspan="5" class="empty">등록한 실적이 없습니다.</td></tr>';
   }
   $('#perfCat').addEventListener('change', renderPerf);
-  function resetPerf() { editPerf = null; $('#perfForm').reset(); $('#perfFormTitle').textContent = '실적 등록'; $('#perfForm .primary').textContent = '등록'; $('#perfCancel').hidden = true; }
+  function resetPerf() { editPerf = null; $('#perfForm').reset(); setMfgImg(''); syncPerfForm(); $('#perfFormTitle').textContent = '실적 등록'; $('#perfForm .primary').textContent = '등록'; $('#perfCancel').hidden = true; $('#perfForm').cat.disabled = false; }
   $('#perfCancel').addEventListener('click', resetPerf);
   $('#perfForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = this, d = { cat: f.cat.value, field: f.field.value, ym: f.ym.value.replace('-', '.'), title: f.title.value.trim() };
+    var f = this, cat = f.cat.value, d;
+    if (cat === 'plant') {
+      if (!mfgImg) { toast('사진을 선택해 주세요'); return; }
+      d = { cat: cat, group: f.group.value.trim(), title: f.caption.value.trim(), img: mfgImg };
+    } else if (cat === 'rnd') {
+      if (f.end.value < f.start.value) { toast('종료일이 시작일보다 빠릅니다'); return; }
+      var st = f.start.value.replace(/-/g, '.'), en = f.end.value.replace(/-/g, '.');
+      d = { cat: cat, title: f.rtitle.value.trim(), start: st, end: en, agency: f.agency.value.trim(), ym: st.slice(0, 7) };
+    } else {
+      d = { cat: cat, field: f.field.value, ym: f.ym.value.replace('-', '.'), title: f.title.value.trim() };
+    }
     (editPerf ? DK.perf.update(editPerf, d) : DK.perf.create(d)).then(function () { toast(editPerf ? '수정했습니다' : '등록했습니다'); resetPerf(); loadPerf(); }, fail);
   });
   $('#perfList').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.d) { if (confirm('이 실적을 삭제할까요?')) DK.perf.remove(b.dataset.d).then(function () { toast('삭제했습니다'); loadPerf(); }, fail); return; }
     var x = perfs.filter(function (p) { return p.id === b.dataset.e; })[0], f = $('#perfForm');
-    editPerf = x.id; f.cat.value = x.cat; f.field.value = x.field || '발전 플랜트'; f.ym.value = (x.ym || '').replace('.', '-'); f.title.value = x.title;
+    resetPerf(); editPerf = x.id; f.cat.value = x.cat; syncPerfForm();
+    if (x.cat === 'plant') { f.group.value = x.group || ''; f.caption.value = x.title || ''; setMfgImg(x.img); }
+    else if (x.cat === 'rnd') { f.rtitle.value = x.title || ''; f.start.value = (x.start || '').replace(/\./g, '-'); f.end.value = (x.end || '').replace(/\./g, '-'); f.agency.value = x.agency || ''; }
+    else { f.field.value = x.field || '발전 플랜트'; f.ym.value = (x.ym || '').replace('.', '-'); f.title.value = x.title; }
     $('#perfFormTitle').textContent = '실적 수정'; $('#perfForm .primary').textContent = '수정 저장'; $('#perfCancel').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+  syncPerfForm();
 
   // ---------- 소식 / 보도자료 ----------
   var posts = [], files = [], ed = $('#editor');
@@ -581,7 +624,7 @@ td.ops a:hover{color:var(--accent)}
     ['index.html', '메인'], ['ceo.html', 'CEO 인사'], ['company.html', '회사 개요'], ['history.html', '연혁'], ['organ.html', '사훈·조직도'],
     ['certification.html', '인증·특허'], ['ci.html', 'C.I. 소개'],
     ['perf-design.html', '설계·엔지니어링'], ['perf-nuclear.html', '발전·플랜트 시공·정비'], ['perf-plant.html', '전기·제어반·모듈 제작'], ['rnd.html', '원자력·에너지 기술개발'],
-    ['news.html', '회사 뉴스'], ['video.html', '홍보영상'], ['awards.html', '수상실적'],
+    ['news.html', '회사뉴스'], ['video.html', '홍보영상'], ['awards.html', '수상실적'],
     ['safety.html', '안전보건경영'], ['quality.html', '품질경영'], ['talent.html', '인재경영'],
     ['inquiry.html', '문의하기'], ['location.html', '오시는 길']
   ];

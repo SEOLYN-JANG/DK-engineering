@@ -222,15 +222,16 @@
   var el = document.querySelector('.fixIntro');
   if (!el) return;
   var root = document.documentElement;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('done'); root.classList.remove('introOn'); return; }
-  root.classList.add('introOn');
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('done'); root.classList.remove('introOn', 'introLock'); return; }
+  root.classList.add('introOn', 'introLock');
   /* 2.9초부터 히어로 첫 영상을 처음부터 재생하면서 인트로를 1.5초 동안 천천히 걷어냄 */
   setTimeout(function () {
     root.classList.remove('introOn');
     if (window.hvStart) window.hvStart();
     el.classList.add('active');
   }, 2900);
-  setTimeout(function () { el.classList.add('done'); }, 4400);
+  /* 스크롤 잠금은 인트로가 완전히 사라진 뒤 해제 (페이드 중 스크롤바가 생기면 로고가 옆으로 밀림) */
+  setTimeout(function () { el.classList.add('done'); root.classList.remove('introLock'); }, 4400);
 })();
 
 /* 메인 히어로 탭 슬라이드: 영상 길이만큼 진행 막대가 차고 다음 탭으로 */

@@ -1400,7 +1400,7 @@ html.lenis,html.lenis body{height:auto}
 
 /* ===== 메인 진입 인트로: 1번 시안(클린형) — 하늘색 배경, 로고 뒤 가로 불빛, 바닥 반사 ===== */
 :root{--dkLogo:url(img/logo/dk_symbol.svg)}
-html.introOn,html.introOn body{overflow:hidden}
+html.introOn,html.introOn body,html.introLock,html.introLock body{overflow:hidden}
 .fixIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse 58% 62% at 50% 47%,#fff 0%,#f4f8fe 22%,#d9e7f9 48%,#bcd4f2 72%,#9ec0ed 100%);transition:opacity 1.5s ease,visibility 1.5s}
 .fixIntro.active{opacity:0;visibility:hidden}
 .fixIntro.active .introStage{transform:scale(1.04);transition:transform 1.5s ease}
@@ -1950,7 +1950,7 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .fixIntro.gold .introStage::before{width:calc(var(--w) * 1.7);height:calc(var(--h) * 1.6);background:radial-gradient(closest-side,rgba(255,255,255,.6),rgba(255,255,255,.22) 55%,rgba(255,255,255,0))}
 .fixIntro.gold .introLogo{filter:drop-shadow(0 1px 1px rgba(150,110,50,.3)) drop-shadow(0 6px 14px rgba(160,120,60,.16));animation-name:dkGoldIn}
 .fixIntro.gold .introReflect{display:none}
-.fixIntro.gold .introShine{-webkit-mask:url(img/logo/dk_gold_ref.webp?v=1) center/contain no-repeat;mask:url(img/logo/dk_gold_ref.webp?v=1) center/contain no-repeat}
+.fixIntro.gold .introShine{-webkit-mask:url(img/logo/dk_gold_ref.svg?v=3) center/contain no-repeat;mask:url(img/logo/dk_gold_ref.svg?v=3) center/contain no-repeat}
 .fixIntro.gold .introShine::before{left:-70%;width:50%;background:linear-gradient(90deg,rgba(255,250,230,0),rgba(255,251,236,.5) 50%,rgba(255,250,230,0));animation:dkShine 1.6s 1.3s cubic-bezier(.45,0,.25,1) forwards}
 @keyframes dkGoldIn{0%{opacity:0;transform:scale(.97)}100%{opacity:1;transform:none}}
 

@@ -1972,3 +1972,9 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .bbsGallery li.empty{grid-column:1/-1;padding:80px 0;text-align:center;color:#999}
 @media (max-width:1024px){.bbsGallery{grid-template-columns:repeat(2,1fr);gap:44px 24px}}
 @media (max-width:600px){.bbsGallery{grid-template-columns:1fr;gap:40px;padding-top:28px}.bbsGallery strong{font-size:17px}}
+
+/* 메인 슬라이드 글씨 가독성: 글씨가 있는 왼쪽만 어둡게(오른쪽 영상은 밝게 유지) + 글씨 그림자 */
+.hvSlide::after{background:linear-gradient(90deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.52) 28%,rgba(0,0,0,.26) 56%,rgba(0,0,0,.12) 80%,rgba(0,0,0,.1) 100%)}
+.hvTit h2{text-shadow:0 2px 20px rgba(0,0,0,.38)}
+.hvTit .hvSub{font-weight:400;color:rgba(255,255,255,.96);text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 16px rgba(0,0,0,.5)}
+@media (max-width:812px){.hvSlide::after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.52) 62%,rgba(0,0,0,.3) 100%)}}

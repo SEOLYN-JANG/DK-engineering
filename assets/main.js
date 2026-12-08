@@ -248,25 +248,26 @@
   function tick() {
     var v = vid(cur), lim = endOf(cur), hold = holdOf(cur), now = performance.now();
     var cut = slides[cur].hasAttribute('data-end') && lim && (v.currentTime >= lim || v.ended);
-    var pAt = parseFloat(slides[cur].getAttribute('data-photo-at')); if (pAt && v.currentTime >= pAt) slides[cur].classList.add('photoOn');
     if (cut && !paused) {
       if (!v.paused) v.pause();
       holdT += holdLast ? (now - holdLast) / 1000 : 0;
       if (holdT >= hold) { holdT = 0; holdLast = 0; go(cur + 1); raf = requestAnimationFrame(tick); return; }
     }
     holdLast = cut && !paused ? now : 0;
+    var el = Math.min(v.currentTime, lim || v.currentTime) + holdT; /* 슬라이드가 시작된 뒤 흐른 시간 */
+    slides[cur].querySelectorAll('.hvPhoto').forEach(function (p) { if (el >= parseFloat(p.getAttribute('data-at'))) p.classList.add('on'); });
     var p = lim ? Math.min((Math.min(v.currentTime, lim) + holdT) / (lim + hold), 1) : 0;
     if (tabs[cur]) tabs[cur].querySelector('i').style.width = (p * 100) + '%';
     raf = requestAnimationFrame(tick);
   }
   function go(i) {
     var old = vid(cur); old.pause();
-    (function (el) { setTimeout(function () { if (!el.classList.contains('on')) el.classList.remove('photoOn'); }, 900); })(slides[cur]); /* 슬라이드가 사라진 뒤 사진 레이어 초기화 */
+    (function (sl) { setTimeout(function () { if (!sl.classList.contains('on')) sl.querySelectorAll('.hvPhoto').forEach(function (p) { p.classList.remove('on'); }); }, 900); })(slides[cur]); /* 슬라이드가 사라진 뒤 사진 레이어 초기화 */
     slides[cur].classList.remove('on', 'tOff'); hv.classList.remove('tOff'); if (tabs[cur]) tabs[cur].classList.remove('on');
     tabs.forEach(function (t) { t.querySelector('i').style.width = '0'; });
     holdT = 0; holdLast = 0;
     cur = (i + slides.length) % slides.length;
-    slides[cur].classList.remove('photoOn'); slides[cur].classList.add('on'); if (tabs[cur]) tabs[cur].classList.add('on');
+    slides[cur].querySelectorAll('.hvPhoto').forEach(function (p) { p.classList.remove('on'); }); slides[cur].classList.add('on'); if (tabs[cur]) tabs[cur].classList.add('on');
     var v = vid(cur); v.preload = 'auto';
     try { v.currentTime = 0; } catch (e) {}
     if (!paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
@@ -277,8 +278,8 @@
     /* 머무는 시간(data-hold)이 있는 슬라이드는 영상이 끝까지 가도 바로 넘기지 않고 tick이 머문 뒤 넘김 */
     sv.addEventListener('ended', function () { if (i === cur && !holdOf(i)) go(cur + 1); });
     var hideAt = parseFloat(s.getAttribute('data-hide-at'));
-    var photoAt = parseFloat(s.getAttribute('data-photo-at'));
-    if (photoAt) sv.addEventListener('timeupdate', function () { if (i === cur && sv.currentTime >= photoAt) s.classList.add('photoOn'); });
+    /* 영상이 도는 동안 켜지는 사진은 timeupdate로도 켬(화면 갱신이 느린 기기 대비) */
+    s.querySelectorAll('.hvPhoto').forEach(function (p) { var at = parseFloat(p.getAttribute('data-at')); sv.addEventListener('timeupdate', function () { if (i === cur && sv.currentTime >= at) p.classList.add('on'); }); });
     /* 영상 자체 자막이 나오는 구간에서는 왼쪽 문구를 숨김 */
     if (hideAt) sv.addEventListener('timeupdate', function () { var off = i === cur && sv.currentTime >= hideAt; s.classList.toggle('tOff', off); hv.classList.toggle('tOff', off); });
     sv.addEventListener('timeupdate', function () { if (s.hasAttribute('data-end')) return; var lim = endOf(i); if (i === cur && !paused && lim && sv.currentTime >= lim - 0.08) go(cur + 1); });

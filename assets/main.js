@@ -341,3 +341,17 @@
   });
   window.yearRender();
 })();
+
+/* R&D 과제 '진행중' 표시: 수행기간(연구기간) 끝날짜가 오늘 이후인 과제에만 자동으로 붙임 */
+(function () {
+  var pjs = document.querySelectorAll('details.pj'); if (!pjs.length) return;
+  var en = document.documentElement.lang === 'en', d = new Date(), today = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  pjs.forEach(function (p) {
+    var dd = null;
+    p.querySelectorAll('dt').forEach(function (dt) { if (/기간|Period|Duration/i.test(dt.textContent) && !dd) dd = dt.nextElementSibling; });
+    var m = dd && dd.textContent.match(/(\d{4})\.(\d{2})\.(\d{2})\s*$/); if (!m) return;
+    var end = +m[1] * 10000 + +m[2] * 100 + +m[3], tt = p.querySelector('summary .tt'), b = tt && tt.querySelector('.badge.ing');
+    if (end >= today && tt && !b) tt.insertAdjacentHTML('afterbegin', '<em class="badge ing">' + (en ? 'Ongoing' : '진행중') + '</em>');
+    if (end < today && b) b.remove();
+  });
+})();

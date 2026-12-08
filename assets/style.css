@@ -1972,3 +1972,5 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .bbsGallery li.empty{grid-column:1/-1;padding:80px 0;text-align:center;color:#999}
 @media (max-width:1024px){.bbsGallery{grid-template-columns:repeat(2,1fr);gap:44px 24px}}
 @media (max-width:600px){.bbsGallery{grid-template-columns:1fr;gap:40px;padding-top:28px}.bbsGallery strong{font-size:17px}}
+/* 원전 사진 슬라이드: 모바일에서 큰 돔(1호기)이 보이도록 */
+@media (max-width:767px){.hvSlide.npp video{object-position:66% 50%}}

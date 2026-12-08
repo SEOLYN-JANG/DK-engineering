@@ -166,8 +166,8 @@ td.ops a:hover{color:var(--accent)}
 <main class="wrap" id="app" hidden>
   <nav class="tabs" id="tabs">
     <button data-t="inq" class="on">고객 문의 <span class="badge" id="inqBadge" hidden></span></button>
-    <button data-t="perf">주요 실적</button>
-    <button data-t="news">대경기술 소식</button>
+    <button data-t="perf">수행실적</button>
+    <button data-t="news">회사 뉴스</button>
     <button data-t="press">보도자료</button>
     <button data-t="seo">SEO</button>
     <button data-t="set">설정</button>
@@ -190,7 +190,7 @@ td.ops a:hover{color:var(--accent)}
     <div class="panel">
       <h2 id="perfFormTitle">실적 등록</h2>
       <form class="form" id="perfForm">
-        <label>구분<select name="cat" required><option value="design">설계·엔지니어링</option><option value="nuclear">원자력 공사·설치</option><option value="plant">플랜트 공사·제작</option></select></label>
+        <label>구분<select name="cat" required><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·제어반·모듈 제작</option></select></label>
         <label>분야<select name="field"><option>발전 플랜트</option><option>일반건설</option></select></label>
         <label>수행 연월<input name="ym" type="month" required></label>
         <label>&nbsp;<span style="font-weight:400;color:#888;font-size:12px;line-height:44px">해당 실적 페이지와 전체 실적 목록에 함께 표시</span></label>
@@ -200,7 +200,7 @@ td.ops a:hover{color:var(--accent)}
     </div>
     <div class="panel">
       <h2>등록한 실적 <small id="perfCount"></small></h2>
-      <div class="toolbar"><select id="perfCat"><option value="">전체 구분</option><option value="design">설계·엔지니어링</option><option value="nuclear">원자력 공사·설치</option><option value="plant">플랜트 공사·제작</option></select><span class="cnt">기존 홈페이지 실적은 페이지에 그대로 있고, 여기서 등록한 것만 목록에 나옵니다.</span></div>
+      <div class="toolbar"><select id="perfCat"><option value="">전체 구분</option><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·제어반·모듈 제작</option></select><span class="cnt">기존 홈페이지 실적은 페이지에 그대로 있고, 여기서 등록한 것만 목록에 나옵니다.</span></div>
       <table><thead><tr><th>연월</th><th>구분</th><th class="hm">분야</th><th>공사 / 용역명</th><th></th></tr></thead><tbody id="perfList"></tbody></table>
     </div>
   </section>
@@ -334,9 +334,9 @@ td.ops a:hover{color:var(--accent)}
 (function () {
   var $ = function (s) { return document.querySelector(s); };
   var esc = DK.esc;
-  var CAT = { design: '설계·엔지니어링', nuclear: '원자력 공사·설치', plant: '플랜트 공사·제작' };
+  var CAT = { design: '설계·엔지니어링', nuclear: '발전·플랜트 시공·정비', plant: '전기·제어반·모듈 제작' };
   var ST = ['신규', '확인', '답변 완료'];
-  var BOARD = { news: '대경기술 소식', press: '보도자료' };
+  var BOARD = { news: '회사 뉴스', press: '보도자료' };
   var cur = 'inq', board = 'news', inqs = [], openInq = null, editPerf = null, editPost = null;
 
   function toast(m) {
@@ -577,12 +577,13 @@ td.ops a:hover{color:var(--accent)}
   });
 
   // ---------- SEO ----------
-  var PAGES = [
+  var PAGES = [ // 사이트 메뉴 이름과 같게
     ['index.html', '메인'], ['ceo.html', 'CEO 인사'], ['company.html', '회사 개요'], ['history.html', '연혁'], ['organ.html', '사훈·조직도'],
-    ['certification.html', '인증·특허'], ['ci.html', 'C.I. 소개'], ['clients.html', '주요 고객사'],
-    ['biz-nuclear.html', '원자력·발전 사업'], ['biz-plant.html', '플랜트·해양모듈'], ['rnd.html', 'R&D'],
-    ['perf-design.html', '설계·엔지니어링 실적'], ['perf-nuclear.html', '원자력 공사·설치 실적'], ['perf-plant.html', '플랜트 공사·제작 실적'],
-    ['performance.html', '전체 실적 목록'], ['news.html', '대경기술 소식'], ['press.html', '보도자료'], ['inquiry.html', '고객 문의'], ['location.html', '오시는 길']
+    ['certification.html', '인증·특허'], ['ci.html', 'C.I. 소개'],
+    ['perf-design.html', '설계·엔지니어링'], ['perf-nuclear.html', '발전·플랜트 시공·정비'], ['perf-plant.html', '전기·제어반·모듈 제작'], ['rnd.html', '원자력·에너지 기술개발'],
+    ['news.html', '회사 뉴스'], ['video.html', '홍보영상'], ['awards.html', '수상실적'],
+    ['safety.html', '안전보건경영'], ['quality.html', '품질경영'], ['talent.html', '인재경영'],
+    ['inquiry.html', '문의하기'], ['location.html', '오시는 길']
   ];
   var orig = {}, seoMap = {}, seoPage = null;
   function readOrig(p) { // 원래 HTML에 들어 있는 title·description
@@ -729,8 +730,8 @@ td.ops a:hover{color:var(--accent)}
       if (f.pw.value !== f.pw2.value) { toast('비밀번호 확인이 일치하지 않습니다'); return; }
       DK.setLogin(f.id.value, f.pw.value).then(function () { f.reset(); $('#lockPanel').hidden = true; toast('저장했습니다. 다음부터 아이디·비밀번호로 로그인하세요'); }, fail);
     });
-    ['inq', 'set'].forEach(function (t) { var b = document.querySelector('#tabs button[data-t="' + t + '"]'); if (b) b.hidden = true; });
-    $('#tabs').style.gridTemplateColumns = 'repeat(4,1fr)';
+    ['inq', 'set', 'press'].forEach(function (t) { var b = document.querySelector('#tabs button[data-t="' + t + '"]'); if (b) b.hidden = true; });
+    $('#tabs').style.gridTemplateColumns = 'repeat(3,1fr)';
     cur = 'news';
     $('#demoBar').textContent = '저장하면 홈페이지에 바로 게시됩니다. 사이트 화면에 보이기까지 1~2분 걸립니다.'; $('#demoBar').hidden = false;
   }

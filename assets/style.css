@@ -1950,6 +1950,7 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .fixIntro.gold .introStage::before{width:calc(var(--w) * 1.7);height:calc(var(--h) * 1.6);background:radial-gradient(closest-side,rgba(255,255,255,.6),rgba(255,255,255,.22) 55%,rgba(255,255,255,0))}
 .fixIntro.gold .introLogo{filter:drop-shadow(0 1px 1px rgba(150,110,50,.3)) drop-shadow(0 6px 14px rgba(160,120,60,.16));animation-name:dkGoldIn}
 .fixIntro.gold .introReflect{display:none}
+.fixIntro.gold .introShine{-webkit-mask:url(img/logo/dk_gold_ref.webp?v=1) center/contain no-repeat;mask:url(img/logo/dk_gold_ref.webp?v=1) center/contain no-repeat}
 .fixIntro.gold .introShine::before{left:-70%;width:50%;background:linear-gradient(90deg,rgba(255,250,230,0),rgba(255,251,236,.5) 50%,rgba(255,250,230,0));animation:dkShine 1.6s 1.3s cubic-bezier(.45,0,.25,1) forwards}
 @keyframes dkGoldIn{0%{opacity:0;transform:scale(.97)}100%{opacity:1;transform:none}}
 

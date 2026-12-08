@@ -2011,3 +2011,7 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .hvPhoto.night.on .ph{animation:hvPhDriftC 5.4s linear forwards}
 }
 @keyframes hvPhDriftC{from{transform:translateX(14px)}to{transform:translateX(-14px)}}
+
+/* 앞 슬라이드와 문구가 같을 때(풍력 → 원전): 글씨를 다시 올리지 않고 그대로 이어 보이게 */
+.hvSlide.sameTit.on .hvTit .w>span{animation:none;opacity:1;transform:none}
+.hvSlide.sameTit.on .hvTit .hvSub{animation:none;opacity:1;transform:none}

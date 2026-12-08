@@ -266,7 +266,10 @@
     slides[cur].classList.remove('on', 'tOff'); hv.classList.remove('tOff'); if (tabs[cur]) tabs[cur].classList.remove('on');
     tabs.forEach(function (t) { t.querySelector('i').style.width = '0'; });
     holdT = 0; holdLast = 0;
+    var prevTit = (slides[cur].querySelector('h2') || {}).textContent;
+    slides[cur].classList.remove('sameTit');
     cur = (i + slides.length) % slides.length;
+    slides[cur].classList.toggle('sameTit', (slides[cur].querySelector('h2') || {}).textContent === prevTit);
     slides[cur].querySelectorAll('.hvPhoto').forEach(function (p) { p.classList.remove('on'); }); slides[cur].classList.add('on'); if (tabs[cur]) tabs[cur].classList.add('on');
     var v = vid(cur); v.preload = 'auto';
     try { v.currentTime = 0; } catch (e) {}

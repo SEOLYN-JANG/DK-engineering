@@ -1990,4 +1990,14 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 @keyframes hvPhDrift{from{transform:translateX(18px)}to{transform:none}}
 /* 화면이 사진보다 좁으면(휴대폰·세로 태블릿) 사진을 꽉 채우고 --fx 지점이 가운데 오게 */
 @media (max-aspect-ratio:3/2){.hvPhoto.night .bg{display:none}.hvPhoto.night .ph{right:auto;left:clamp(calc(100cqw - 100cqh * var(--ar)),calc(50cqw - 100cqh * var(--ar) * var(--fx)),0px);-webkit-mask:none;mask:none;animation:none}}
-@media (max-aspect-ratio:172/100){.hvPhoto.npp .bg{display:none}.hvPhoto.npp .ph{right:auto;left:clamp(calc(100cqw - 100cqh * var(--ar)),calc(50cqw - 100cqh * var(--ar) * var(--fx)),0px);-webkit-mask:none;mask:none;animation:none}}
+/* 원전 사진은 어둡게 이어 붙이지 않고 사진 그대로 화면을 꽉 채움(가로·세로 중 긴 쪽에 맞춤, 확대 없음). 화면보다 남는 세로만큼만 위→아래로 천천히 흐름 */
+.hvPhoto.npp{--w:max(100cqw,calc(100cqh * var(--ar)))}
+.hvPhoto.npp .bg{display:none}
+.hvPhoto.npp .ph{right:auto;top:0;width:var(--w);height:calc(var(--w) / var(--ar));left:clamp(calc(100cqw - var(--w)),calc(50cqw - var(--w) * var(--fx)),0px);-webkit-mask:none;mask:none;transform:translateY(calc((100cqh - var(--w) / var(--ar)) * .25))}
+.hvPhoto.npp.on .ph{animation:hvPhPan 4.4s linear forwards}
+@keyframes hvPhPan{from{transform:translateY(calc((100cqh - var(--w) / var(--ar)) * .25))}to{transform:translateY(calc((100cqh - var(--w) / var(--ar)) * .8))}}
+/* 사진 장면별 글씨 가독성 막: 야경은 다른 슬라이드와 같은 왼쪽 그라데이션, 원전(밝은 하늘)은 처음처럼 옅게만 */
+.hvPhoto{z-index:2}
+.hvPhoto::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.52) 28%,rgba(0,0,0,.26) 56%,rgba(0,0,0,.12) 80%,rgba(0,0,0,.1) 100%)}
+.hvPhoto.npp::after{background:linear-gradient(90deg,rgba(0,0,0,.32) 0%,rgba(0,0,0,.24) 30%,rgba(0,0,0,.1) 60%,rgba(0,0,0,.06) 100%)}
+@media (max-width:812px){.hvPhoto::after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.52) 62%,rgba(0,0,0,.3) 100%)}.hvPhoto.npp::after{background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,.34) 62%,rgba(0,0,0,.14) 100%)}}

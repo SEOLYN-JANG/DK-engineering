@@ -2002,3 +2002,12 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .hvPhoto::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.52) 28%,rgba(0,0,0,.26) 56%,rgba(0,0,0,.12) 80%,rgba(0,0,0,.1) 100%)}
 .hvPhoto.npp::after{background:linear-gradient(90deg,rgba(0,0,0,.32) 0%,rgba(0,0,0,.24) 30%,rgba(0,0,0,.1) 60%,rgba(0,0,0,.06) 100%)}
 @media (max-width:812px){.hvPhoto::after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.52) 62%,rgba(0,0,0,.3) 100%)}.hvPhoto.npp::after{background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,.34) 62%,rgba(0,0,0,.14) 100%)}}
+
+/* 야경 사진(넓은 화면): 사진을 가운데 두고 양쪽을 검게 — 양옆은 같은 사진을 아주 어둡게 흐려 채우고 사진 가장자리는 부드럽게 섞음 */
+@media (min-aspect-ratio:1501/1000){
+.hvPhoto.night{--w:calc(100cqh * var(--ar));background:#0b0a1c}
+.hvPhoto.night .bg{background:var(--img) center/cover no-repeat;filter:blur(42px) brightness(.36);transform:scale(1.16);transform-origin:center}
+.hvPhoto.night .ph{right:auto;left:calc(50cqw - var(--w) / 2);width:var(--w);-webkit-mask:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%)}
+.hvPhoto.night.on .ph{animation:hvPhDriftC 5.4s linear forwards}
+}
+@keyframes hvPhDriftC{from{transform:translateX(14px)}to{transform:translateX(-14px)}}

@@ -2029,6 +2029,13 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 @media (max-width:1100px){.kogRow.staff .pl{min-width:0}}
 @media (max-width:812px){.kogRow.staff .c{padding:0 2px}.kogRow.staff .pl{font-size:11.5px;letter-spacing:-.04em;padding:10px 1px;line-height:1.25}.kogRow.staff .subs span{padding:3px 6px}}
 html[lang=en] .kogRow.staff .pl{font-size:14px;line-height:1.3;padding:12px 10px;word-break:normal}
+/* 조직도 하위 항목(Q.A·Q.S·HSE): 윗부서에서 선이 내려와 갈라지는 가지 모양. 칸 너비를 똑같이 두어 가로선이 칸 가운데끼리 정확히 이어짐 */
+.kogRow.staff .subs{--sw:64px;--sg:14px;--sh:17px;position:relative;flex-wrap:nowrap;gap:var(--sg);margin-top:0;padding-top:calc(var(--sh) * 2)}
+.kogRow.staff .subs::before{content:'';position:absolute;left:50%;top:-10px;width:1px;height:calc(var(--sh) + 10px);background:var(--ln)}
+.kogRow.staff .subs span{position:relative;flex:none;width:var(--sw);padding:6px 0;border:1.5px solid #2a6fe0;border-radius:8px;background:#fff;text-align:center}
+.kogRow.staff .subs span::before{content:'';position:absolute;left:50%;top:calc(-1.5px - var(--sh));width:1px;height:var(--sh);background:var(--ln)}
+.kogRow.staff .subs span+span::after{content:'';position:absolute;right:50%;top:calc(-1.5px - var(--sh));width:calc(var(--sw) + var(--sg));height:1px;background:var(--ln)}
+@media (max-width:812px){.kogRow.staff .subs{--sw:30px;--sg:6px;--sh:12px}.kogRow.staff .subs span{padding:3px 0;font-size:10.5px;border-width:1px;border-radius:6px}.kogRow.staff .subs span::before,.kogRow.staff .subs span+span::after{top:calc(-1px - var(--sh))}}
 
 /* 사업 소개 문단: 마지막 줄에 한 단어만 남지 않게 */
 .perfIntro .title p{text-wrap:pretty}

@@ -2047,3 +2047,16 @@ lb-n{white-space:nowrap}
 lb-n.off{white-space:normal}
 /* 영문판: 좁은 칸의 긴 단어(Enhancement 등)가 칸 밖으로 나가지 않게 음절 단위로 나눠 줌 */
 html[lang=en] .kvCards strong,html[lang=en] .kog .pl{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
+
+/* 회사개요 Overview(12/15 업체 선택 A안): 문구는 뜻 단위 두 줄 + 작은 Since 2006, 사진은 오른쪽에 크게. 좁은 화면에서는 문구 → 사진 → 본문 순으로 쌓임 */
+.section1.fullBleed .con.ovA{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:64px;align-items:start}
+.section1.fullBleed .con.ovA>*{grid-column:1}
+.section1.fullBleed .con.ovA .ovPhoto{grid-column:2;grid-row:1 / span 4;height:500px;background:url(img/hero-npp.jpg?v=1) 64% center/cover no-repeat}
+.bigTit.ovTit{font-size:54px;font-weight:500;line-height:1.24;letter-spacing:-.015em}
+.bigTit.ovTit>div{white-space:nowrap}
+.bigTit.ovTit em{display:flex;align-items:center;gap:14px;margin-bottom:24px;font-style:normal;font-size:15px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#0062B1;line-height:1}
+.bigTit.ovTit em::before{content:'';width:44px;height:1px;background:#0062B1}
+.section1.fullBleed .con.ovA p{margin-top:46px}
+@media (max-width:1399px){.section1.fullBleed .con.ovA{grid-template-columns:minmax(0,1fr) 320px;column-gap:44px}.section1.fullBleed .con.ovA .ovPhoto{height:440px}.bigTit.ovTit{font-size:46px}}
+@media (max-width:1100px){.section1.fullBleed .con.ovA{display:block}.section1.fullBleed .con.ovA .ovPhoto{height:320px;margin-top:40px;background-position:center 70%}.section1.fullBleed .con.ovA p{margin-top:40px}}
+@media (max-width:812px){.bigTit.ovTit{font-size:32px}.bigTit.ovTit em{font-size:12px;margin-bottom:16px}.bigTit.ovTit em::before{width:30px}.section1.fullBleed .con.ovA .ovPhoto{height:210px;margin-top:28px}.section1.fullBleed .con.ovA p{margin-top:28px}}

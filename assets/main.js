@@ -1,3 +1,193 @@
+/* ===== 줄바꿈 정리 =====
+   글이 어색한 자리에서 끊기지 않게 한다. (style.css 의 lb-s·lb-c·lb-n 과 한 쌍)
+   ① 문단은 문장(lb-s) 단위로 묶어, 다음 문장의 첫 어절만 윗줄 끝에 걸리지 않게
+   ② 짧은 문장은 쉼표 구(lb-c) 단위로 줄이 바뀌게, 긴 문장은 쉼표 뒤 두 어절을 붙여(lb-n) 쉼표 뒤 한 어절만 걸리지 않게
+   ③ 마지막 두 어절, 앞말에 딸린 말(사훈 아래·교체 등·할 수), 뒷말에 딸린 말(및·전·각), 숫자 단위(고리 1호기)는 붙여서 갈라지지 않게
+   <br> 이나 줄 단위 요소로 나눈 글은 그 사이 토막마다 따로 처리한다. 나중에 화면에 추가되는 목록(실적·소식)도 같은 규칙으로 처리한다. */
+(function () {
+  var D = document;
+  if (!D.body || !window.MutationObserver) return;
+  var SKIP = 'script,style,svg,button,select,textarea,input,pre,code,#header,.allmenu,[data-nolb],lb-s,lb-c,lb-n';
+  var INL = /^(STRONG|B|EM|I|U|MARK|SUP|SUB|SPAN|A|SMALL)$/;
+  var ABBR = /(?:^|[ (\/])(?:Co|Ltd|Inc|Corp|No|Mr|Ms|Dr|St|vs|etc|[A-Za-z])$/;
+  var BOUND = /([,.!?][”"’')\]]*|[ \t\n\r][\/|·])([ \t\n\r]+)/g;     // 쉼표·마침표 뒤, 또는 띄어 쓴 구분 기호( / · | ) 뒤. 공백은 일반 공백만(&nbsp; 로 묶어 둔 곳은 나누지 않음)
+  var WORD = /[^ \t\n\r]+/g;
+  // 앞말에 붙는 말 / 뒷말에 붙는 말 / 숫자로 시작하는 단위·번호 / 짧은 괄호
+  var TAILB = /^(아래|등|등의|등을|등이|등에|등으로|수|것|것을|것이|것입니다|뿐|때|중|뒤|후|위해|위한|위하여|통해|통한|대한|대해|따라|따른|의해|의한|관한|물론|있습니다|있으며|없이|외|이상|이하|이|가|을|를|은|는|의|에|로|와|과|도)$/;
+  var HEADB = /^(및|또는|혹은|그리고|또한|더|각|각종|총|약|제|본|전|매|첫|-|–|&|and|or|of|the|a|an|in|on|at|for|to|by|with|from)$/i;
+  var UNIT = /^\(?\d[\d·~,.:\-]*[가-힣A-Za-z%㎡]{0,3}(\([^()]*)?\)?$/;
+  var PAREN = /^\([^()]{1,8}\)$/;
+  var INWORD = /.[·(\/㈜&~:\-–]/;                      // 한 어절 안에 가운뎃점·괄호·빗금 등이 있으면 그 자리에서 갈라질 수 있어 통째로 묶음
+  var CLAUSE = /(하고|되고|있고|이고|받고|으며|하며|되며|이며|하여|되어|통해|위해|로서|면서|해서|지만|는데|으나|하되)$/;   // 절이 끝나는 쉼표(…관리하고, …수행하며,)
+  var BARE = /^[가-힣]{1,3}[가-힣]$/, JOSA = /([을를이가은는에로와과도만며고여해다의면]|에서|로서|면서|해서)$/;
+  var LIM = 70, MAXRUN = window.innerWidth < 700 ? 12 : 18;   // 한 묶음의 최대 글자 수(좁은 화면은 짧게)
+  function mk(tag, kids) { var e = D.createElement(tag); kids.forEach(function (k) { e.appendChild(k); }); return e; }
+  function tx(s) { return D.createTextNode(s); }
+  function isEnd(v, i) {
+    if (v.charAt(i) !== '.') return true;
+    var pre = v.slice(0, i);
+    return !(/\d$/.test(pre) || ABBR.test(pre));
+  }
+  function wc(s) { var m = s.match(WORD); return m ? m.length : 0; }
+  function dp(s) { return (s.match(/\(/g) || []).length - (s.match(/\)/g) || []).length; }
+  function text(nodes) { return nodes.map(function (n) { return n.textContent; }).join(''); }
+  function bare(w) { return w.replace(/[,.)”"’']+$/, ''); }
+  // 글 한 토막에서 붙여야 할 어절들을 lb-n 으로 묶어 노드 목록으로 돌려줌(바뀐 게 없으면 null)
+  function glue(v, head, tail, cap) {
+    var w = v.match(WORD); if (!w || (w.length < 2 && !INWORD.test(w[0]))) return null;
+    var n = w.length, J = [], i, any = false, out = [], run = [w[0]], len = w[0].length;
+    for (i = 0; i < n - 1; i++) {
+      var b = bare(w[i + 1]);
+      J[i] = TAILB.test(b) || UNIT.test(b) || PAREN.test(b) || HEADB.test(w[i]);
+    }
+    // 따옴표로 묶은 두세 어절(“신뢰받는 기업”)은 갈라지지 않게
+    for (i = 0; i < n - 1; i++) {
+      if (!/^[“"‘]/.test(w[i]) || /[”"’]/.test(w[i].slice(1))) continue;
+      for (var q = i + 1; q <= i + 2 && q < n; q++) if (/[”"’]/.test(w[q])) { for (var r = i; r < q; r++) J[r] = true; break; }
+    }
+    if (head) J[0] = true;
+    if (tail) J[n - 2] = true;
+    // 조사 없이 뒷말을 꾸미는 짧은 말(기술 지원·설치 시공·일반건설 분야)은 묶음이 너무 길어지지 않는 선에서 뒷말에 붙임
+    for (i = n - 2; i >= 0; i--) {                    // 뒷말(중심어) 쪽부터 묶어야 '설계 / 용역'처럼 끝말이 떨어지지 않음
+      if (J[i] || !BARE.test(w[i]) || JOSA.test(w[i])) continue;
+      var a = i, z = i + 1, L = 0, k;
+      while (a > 0 && J[a - 1]) a--;
+      while (z < n - 1 && J[z]) z++;
+      for (k = a; k <= z; k++) L += w[k].length + 1;
+      if (L - 1 <= cap) J[i] = true;
+    }
+    function flush() { if (run.length > 1 || INWORD.test(run[0])) { out.push(mk('lb-n', [tx(run.join(' '))])); any = true; } else out.push(tx(run[0])); }
+    for (i = 1; i < n; i++) {
+      if (J[i - 1] && len + 1 + w[i].length <= cap) { run.push(w[i]); len += 1 + w[i].length; }
+      else { flush(); out.push(tx(' ')); run = [w[i]]; len = w[i].length; }
+    }
+    flush();
+    if (!any) return null;
+    if (/^[ \t\n\r]/.test(v)) out.unshift(tx(' '));
+    if (/[ \t\n\r]$/.test(v)) out.push(tx(' '));
+    return out;
+  }
+  function one(el) {
+    if (el.hasAttribute('data-lb')) return;
+    var kids = el.childNodes, i, c, hasText = false, bar = [];
+    // PC 전용으로 손으로 넣은 줄바꿈(br.pcbr)은 없애고 아래 규칙에 맡김
+    for (i = kids.length - 1; i >= 0; i--) if (kids[i].nodeType === 1 && kids[i].tagName === 'BR' && /(^| )pcbr( |$)/.test(kids[i].className)) el.removeChild(kids[i]);
+    // bar: 글을 끊는 경계가 되는 자식(<br>, 줄 단위 요소, 그림 등)
+    for (i = 0; i < kids.length; i++) {
+      c = kids[i];
+      if (c.nodeType === 3) { if (/[^ \t\n\r]/.test(c.nodeValue)) hasText = true; }
+      else if (c.nodeType === 1) bar[i] = c.tagName === 'BR' || !INL.test(c.tagName) || !!c.querySelector('br,img,svg');
+    }
+    if (!hasText || el.closest(SKIP)) return;
+    if (wc(el.textContent) < 3 && !INWORD.test(el.textContent)) return;
+    var cs = getComputedStyle(el);
+    if (!/^(block|list-item|table-cell|inline-block)$/.test(cs.display)) return;
+    if (/nowrap|pre/.test(cs.whiteSpace) || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none') || cs.textOverflow === 'ellipsis') return;
+    for (i = 0; i < kids.length; i++) if (kids[i].nodeType === 1 && !bar[i] && getComputedStyle(kids[i]).display !== 'inline') bar[i] = true;
+    el.setAttribute('data-lb', '1');
+    var fs = parseFloat(cs.fontSize) || 16, cap = el.clientWidth ? Math.max(4, Math.min(MAXRUN, Math.floor(el.clientWidth * .8 / fs))) : MAXRUN;
+
+    // 문장 → 구 로 나눔 (괄호 안의 쉼표·마침표, 'Co.,' 같은 약어 뒤에서는 나누지 않음. <br> 은 문장 경계로 봄)
+    var out = [], S = [], P = [], depth = 0, sep = false;
+    function flushP(cl) { if (P.length) { S.push({ p: P, cl: !!cl }); P = []; } }
+    function flushS() { flushP(); if (S.length) { out.push({ s: S }); S = []; } }
+    for (i = 0; i < kids.length; i++) {
+      c = kids[i];
+      if (c.nodeType === 1) {
+        if (bar[i]) { flushS(); out.push({ ws: c }); depth = 0; }
+        else { P.push(c); depth += dp(c.textContent); sep = depth <= 0 && /,[ \t\n\r]*$/.test(c.textContent); }
+        continue;
+      }
+      if (c.nodeType !== 3) continue;
+      var v = c.nodeValue, last = 0, m; BOUND.lastIndex = 0;
+      // 굵은 글씨 등 안쪽 요소가 쉼표로 끝났으면 그 뒤에서도 구를 나눔
+      if (sep && /^[ \t\n\r]+[^ \t\n\r]/.test(v)) { flushP(false); S.push({ ws: tx(' ') }); v = v.replace(/^[ \t\n\r]+/, ''); }
+      sep = false;
+      while ((m = BOUND.exec(v))) {
+        var ch = m[1].charAt(0), kind = (ch === ',' || !/[.!?]/.test(ch)) ? 'c' : (isEnd(v, m.index) ? 's' : '');
+        if (!kind || depth + dp(v.slice(0, m.index + m[1].length)) > 0 || (kind === 'c' && /\.$/.test(v.slice(0, m.index)))) continue;
+        P.push(tx(v.slice(last, m.index + m[1].length)));
+        if (kind === 'c') { flushP(CLAUSE.test(v.slice(0, m.index))); S.push({ ws: tx(m[2]) }); } else { flushS(); out.push({ ws: tx(m[2]) }); }
+        last = BOUND.lastIndex;
+      }
+      if (last < v.length) P.push(tx(v.slice(last)));
+      depth += dp(v);
+    }
+    flushS();
+    var sents = out.filter(function (o) { return o.s; }), changed = sents.length > 1;
+    sents.forEach(function (o) {
+      var ph = o.s.filter(function (x) { return x.p; });
+      var all = ph.map(function (x) { return text(x.p); }).join(' '), words = wc(all);
+      o.short = ph.length > 1 && all.length <= LIM;
+      o.cl = !o.short && ph.some(function (x, k) { return x.cl && k < ph.length - 1; });   // 긴 문장: 절 쉼표에서만 줄 단위로 나눔
+      if (o.short || o.cl) changed = true;
+      ph.forEach(function (x, k) {
+        var pw = wc(text(x.p)), res = [];
+        x.p.forEach(function (nd, j) {
+          if (nd.nodeType !== 3) { res.push(nd); return; }
+          var head = !o.short && k > 0 && !ph[k - 1].cl && j === 0 && pw >= 3;
+          var tail = k === ph.length - 1 && j === x.p.length - 1 && words >= 4;
+          var g = glue(nd.nodeValue, head, tail, cap);
+          if (g) { changed = true; g.forEach(function (q) { res.push(q); }); } else res.push(nd);
+        });
+        x.p = res;
+      });
+    });
+    if (!changed) return;
+    var frag = D.createDocumentFragment();
+    out.forEach(function (o) {
+      if (o.ws) { frag.appendChild(o.ws); return; }
+      var parts = [], unit = [], uw = 0;
+      o.s.forEach(function (x) {
+        if (x.ws) { if ((o.cl || o.short) && unit.length) unit.push(x.ws); else parts.push(x.ws); }
+        else if (o.short) {            // 한두 어절짜리 구(원자력, 화력, …)는 혼자 한 줄이 되지 않게 뒤 구와 합쳐 세 어절 이상일 때 끊음
+          x.p.forEach(function (n) { unit.push(n); }); uw += wc(text(x.p));
+          if (uw >= 3) { parts.push(mk('lb-c', unit)); unit = []; uw = 0; }
+        }
+        else if (o.cl) { x.p.forEach(function (n) { unit.push(n); }); if (x.cl) { parts.push(mk('lb-c', unit)); unit = []; } }
+        else x.p.forEach(function (n) { parts.push(n); });
+      });
+      if (unit.length) parts.push(mk('lb-c', unit));
+      if (sents.length > 1) frag.appendChild(mk('lb-s', parts)); else parts.forEach(function (n) { frag.appendChild(n); });
+    });
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(frag);
+  }
+  function run(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.closest && root.closest(SKIP)) return;
+    var list = root.querySelectorAll('*'), i;
+    one(root);
+    for (i = 0; i < list.length; i++) one(list[i]);
+  }
+  // 붙여 둔 어절이 칸보다 넓으면(좁은 칸의 긴 영문 등) 풀어 줌
+  function guard() {
+    var ns = D.getElementsByTagName('lb-n'), i, off = [], w = [];
+    for (i = 0; i < ns.length; i++) if (ns[i].className) ns[i].className = '';
+    for (i = 0; i < ns.length; i++) { var b = ns[i].closest('[data-lb]'); w.push(b ? b.clientWidth : 0); off.push(ns[i].offsetWidth); }
+    for (i = 0; i < ns.length; i++) if (w[i] && off[i] > w[i] * .8) ns[i].className = 'off';
+  }
+  var gt; function later() { clearTimeout(gt); gt = setTimeout(guard, 250); }
+  run(D.body); guard();
+  window.addEventListener('load', guard);
+  window.addEventListener('resize', later);
+  D.addEventListener('click', later);
+  var pend = [], pt;
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      var t = m.target;
+      if (t.nodeType === 1 && t.hasAttribute('data-lb') && !t.querySelector('lb-s,lb-c,lb-n')) { t.removeAttribute('data-lb'); pend.push(t); }
+      for (var i = 0; i < m.addedNodes.length; i++) {
+        var n = m.addedNodes[i];
+        if (n.nodeType === 1 && !/^LB-/.test(n.tagName) && !(n.parentElement && n.parentElement.closest('[data-lb]'))) pend.push(n);
+      }
+    });
+    if (!pend.length) return;
+    clearTimeout(pt);
+    pt = setTimeout(function () { var a = pend; pend = []; a.forEach(function (n) { if (n.isConnected) run(n); }); guard(); }, 40);
+  }).observe(D.body, { childList: true, subtree: true });
+})();
+
 (function () {
   var header = document.getElementById('header');
   var btnTop = document.querySelector('.btnTop');

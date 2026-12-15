@@ -2039,3 +2039,11 @@ html[lang=en] .kogRow.staff .pl{font-size:14px;line-height:1.3;padding:12px 10px
 
 /* 사업 소개 문단: 마지막 줄에 한 단어만 남지 않게 */
 .perfIntro .title p{text-wrap:pretty}
+
+/* 줄바꿈 정리 (main.js 첫머리와 한 쌍): 여러 줄 글은 줄 길이를 고르게 맞춰 한 어절만 떨어지지 않게 하고, 문장(lb-s)·쉼표 구(lb-c)는 통째로 다음 줄로 넘어가게, 붙여 둔 두 어절(lb-n)은 갈라지지 않게 */
+body{text-wrap:balance}
+lb-s,lb-c{display:inline-block;max-width:100%}
+lb-n{white-space:nowrap}
+lb-n.off{white-space:normal}
+/* 영문판: 좁은 칸의 긴 단어(Enhancement 등)가 칸 밖으로 나가지 않게 음절 단위로 나눠 줌 */
+html[lang=en] .kvCards strong,html[lang=en] .kog .pl{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}

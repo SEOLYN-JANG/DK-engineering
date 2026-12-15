@@ -321,7 +321,7 @@
 (function () {
   var list = document.querySelector('.pjList[data-cat]'); if (!list || !window.PERF) return;
   var box = list.querySelector('.pjYears'), en = document.documentElement.lang === 'en';
-  var KIND = { design: en ? 'Design & Engineering' : '설계·엔지니어링', nuclear: en ? 'Power & Plant Construction' : '발전·플랜트 시공·정비', plant: en ? 'Electrical Panels & Modules' : '전기·제어반·모듈 제작' }[list.dataset.cat];
+  var KIND = { design: en ? 'Design & Engineering' : '설계·엔지니어링', nuclear: en ? 'Power & Plant Construction' : '발전·플랜트 시공·정비', plant: en ? 'Electrical, I&C Equipment Fabrication' : '전기·계측·제어 설비 제작' }[list.dataset.cat];
   var L = en ? { ym: 'Date', kind: 'Type', field: 'Field', n: function (k) { return k + (k > 1 ? ' projects' : ' project'); } }
              : { ym: '수행 연월', kind: '구분', field: '분야', n: function (k) { return k + '건'; } };
   var FIELD = { '발전 플랜트': en ? 'Power Plant' : '발전 플랜트', '일반건설': en ? 'General Construction' : '일반건설' };

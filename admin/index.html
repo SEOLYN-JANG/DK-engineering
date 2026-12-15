@@ -149,7 +149,7 @@ td.ops a:hover{color:var(--accent)}
 <body>
 
 <header class="top">
-  <div class="brand"><img src="../assets/img/logo/logo_ov.png" alt="대경기술주식회사"><span>ADMIN</span></div>
+  <div class="brand"><img src="../assets/img/logo/logo_en.png?v=1" alt="대경기술주식회사"><span>ADMIN</span></div>
   <div class="right"><span class="who" id="who"></span><a href="../index.html" target="_blank">사이트 보기</a><button id="logout" hidden>로그아웃</button></div>
 </header>
 <div class="demo" id="demoBar" hidden>서버 미연결 미리보기 모드입니다. 등록한 내용은 이 브라우저에만 저장되며 다른 방문자에게는 보이지 않습니다. 서버 연결은 assets/dk-config.js</div>
@@ -191,7 +191,7 @@ td.ops a:hover{color:var(--accent)}
     <div class="panel">
       <h2 id="perfFormTitle">실적 등록</h2>
       <form class="form" id="perfForm">
-        <label>구분 (사이트 메뉴)<select name="cat" required><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·제어반·모듈 제작</option><option value="rnd">원자력·에너지 기술개발</option></select></label>
+        <label>구분 (사이트 메뉴)<select name="cat" required><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·계측·제어 설비 제작</option><option value="rnd">원자력·에너지 기술개발</option></select></label>
         <label data-for="dn">분야<select name="field"><option>발전 플랜트</option><option>일반건설</option></select></label>
         <label data-for="dn">수행 연월<input name="ym" type="month" required></label>
         <p class="note" data-for="dn" style="margin:28px 0 0">해당 페이지의 연도별 실적 목록과 '전체 실적 목록'에 함께 나옵니다.</p>
@@ -199,7 +199,7 @@ td.ops a:hover{color:var(--accent)}
         <label class="w2" data-for="plant">사진 묶음 제목<input name="group" list="mfgGroups" required maxlength="80" placeholder="목록에서 고르거나 새 제목 입력"><datalist id="mfgGroups"><option value="전기 / 계장분야 제작"><option value="제작 및 설치"><option value="MODULE"><option value="ELECTRICAL &amp; INSTRUMENTATION (E&amp;I) HOUSE"><option value="CCR MODULE"><option value="COMBINED CYCLE POWER PLANT"><option value="PETROCHEMICAL PLANT"></datalist></label>
         <div class="w2 imgPick" data-for="plant"><span class="lbl">사진</span><div class="pick"><img class="og" id="mfgPrev" alt="" hidden><button type="button" class="btn small" id="mfgPickBtn">사진 선택</button><input type="file" id="mfgFile" accept="image/*" hidden></div></div>
         <label class="w4" data-for="plant">사진 설명<input name="caption" required maxlength="200" placeholder="예: 한울 3,4호기 PCS 제어모듈 제작"></label>
-        <p class="note w4" data-for="plant" style="margin:0">'전기·제어반·모듈 제작' 페이지의 같은 제목 묶음 맨 앞에 붙고, 새 제목이면 맨 위에 새 묶음으로 나옵니다.</p>
+        <p class="note w4" data-for="plant" style="margin:0">'전기·계측·제어 설비 제작' 페이지의 같은 제목 묶음 맨 앞에 붙고, 새 제목이면 맨 위에 새 묶음으로 나옵니다.</p>
         <label class="w4" data-for="rnd">과제명<input name="rtitle" required maxlength="200" placeholder="예: (SMR보조기기) SPACE코드 연계형 SMR &amp; IC TEST-BED 플랫폼 개발"></label>
         <label data-for="rnd">수행 시작일<input name="start" type="date" required></label>
         <label data-for="rnd">수행 종료일<input name="end" type="date" required></label>
@@ -210,7 +210,7 @@ td.ops a:hover{color:var(--accent)}
     </div>
     <div class="panel">
       <h2>등록한 실적 <small id="perfCount"></small></h2>
-      <div class="toolbar"><select id="perfCat"><option value="">전체 구분</option><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·제어반·모듈 제작</option><option value="rnd">원자력·에너지 기술개발</option></select><span class="cnt">기존 홈페이지 실적은 페이지에 그대로 있고, 여기서 등록한 것만 목록에 나옵니다.</span></div>
+      <div class="toolbar"><select id="perfCat"><option value="">전체 구분</option><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·계측·제어 설비 제작</option><option value="rnd">원자력·에너지 기술개발</option></select><span class="cnt">기존 홈페이지 실적은 페이지에 그대로 있고, 여기서 등록한 것만 목록에 나옵니다.</span></div>
       <table><thead><tr><th>연월</th><th>구분</th><th class="hm">분야·묶음·기관</th><th>이름</th><th></th></tr></thead><tbody id="perfList"></tbody></table>
     </div>
   </section>
@@ -344,7 +344,7 @@ td.ops a:hover{color:var(--accent)}
 (function () {
   var $ = function (s) { return document.querySelector(s); };
   var esc = DK.esc;
-  var CAT = { design: '설계·엔지니어링', nuclear: '발전·플랜트 시공·정비', plant: '전기·제어반·모듈 제작', rnd: '원자력·에너지 기술개발' };
+  var CAT = { design: '설계·엔지니어링', nuclear: '발전·플랜트 시공·정비', plant: '전기·계측·제어 설비 제작', rnd: '원자력·에너지 기술개발' };
   var ST = ['신규', '확인', '답변 완료'];
   var BOARD = { news: '회사뉴스', press: '보도자료' };
   var cur = 'inq', board = 'news', inqs = [], openInq = null, editPerf = null, editPost = null;
@@ -615,7 +615,7 @@ td.ops a:hover{color:var(--accent)}
   // 미리보기: 사이트와 같은 모양으로 새 창에
   $('#postPreview').addEventListener('click', function () {
     var f = $('#postForm'), w = window.open('', '_blank');
-    w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>미리보기</title><link rel="stylesheet" href="' + new URL('../assets/style.css?v=75', location.href) + '"><body class="sub" style="padding:60px 24px"><div class="subCon" style="padding:0;max-width:1000px"><div class="postView"><div class="pvHead"><h3>' + esc(f.title.value || '(제목)') + '</h3><div class="meta"><span>' + esc(f.author.value) + '</span><span>' + esc(f.date.value) + '</span></div></div><div class="pvBody">' + bodyHtml() + '</div></div></div></body>');
+    w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>미리보기</title><link rel="stylesheet" href="' + new URL('../assets/style.css?v=150', location.href) + '"><body class="sub" style="padding:60px 24px"><div class="subCon" style="padding:0;max-width:1000px"><div class="postView"><div class="pvHead"><h3>' + esc(f.title.value || '(제목)') + '</h3><div class="meta"><span>' + esc(f.author.value) + '</span><span>' + esc(f.date.value) + '</span></div></div><div class="pvBody">' + bodyHtml() + '</div></div></div></body>');
     w.document.close();
   });
 
@@ -623,7 +623,7 @@ td.ops a:hover{color:var(--accent)}
   var PAGES = [ // 사이트 메뉴 이름과 같게
     ['index.html', '메인'], ['ceo.html', 'CEO 인사'], ['company.html', '회사 개요'], ['history.html', '연혁'], ['organ.html', '사훈·조직도'],
     ['certification.html', '인증·특허'], ['ci.html', 'C.I. 소개'],
-    ['perf-design.html', '설계·엔지니어링'], ['perf-nuclear.html', '발전·플랜트 시공·정비'], ['perf-plant.html', '전기·제어반·모듈 제작'], ['rnd.html', '원자력·에너지 기술개발'],
+    ['perf-design.html', '설계·엔지니어링'], ['perf-nuclear.html', '발전·플랜트 시공·정비'], ['perf-plant.html', '전기·계측·제어 설비 제작'], ['rnd.html', '원자력·에너지 기술개발'],
     ['news.html', '회사뉴스'], ['video.html', '홍보영상'], ['awards.html', '수상실적'],
     ['safety.html', '안전보건경영'], ['quality.html', '품질경영'], ['talent.html', '인재경영'],
     ['inquiry.html', '문의하기'], ['location.html', '오시는 길']

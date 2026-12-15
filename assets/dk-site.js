@@ -82,7 +82,7 @@
     }, quiet);
   }
 
-  // ---------- 전기·제어반·모듈 제작 사진 (perf-plant.html) — 같은 이름의 묶음에 붙이고, 없으면 맨 위에 새 묶음 ----------
+  // ---------- 전기·계측·제어 설비 제작 사진 (perf-plant.html) — 같은 이름의 묶음에 붙이고, 없으면 맨 위에 새 묶음 ----------
   var mfg = document.querySelector('.mfgWrap');
   if (mfg) {
     DK.perf.list({ cat: 'plant' }).then(function (a) {

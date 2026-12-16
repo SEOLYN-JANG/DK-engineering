@@ -2068,13 +2068,11 @@ html[lang=en] .kvCards strong,html[lang=en] .kog .pl{-webkit-hyphens:auto;hyphen
 .kogRow.staff::after{bottom:-82px}
 @media (max-width:812px){.kogRow.staff::after{bottom:-74px}}
 
-/* 메인 슬라이드: 왼쪽을 덮던 어두운 막을 뺌(12/17 업체 요청 "왼쪽 화면 어두운 거 빼 달라"). 글씨는 그림자로만 읽히게 함. 휴대폰 화면(위아래 막)은 그대로 */
+/* 메인 슬라이드 어둠막: 화면 전체에 같은 농도로 살짝만 깖. 왼쪽으로 갈수록 더 어두워지던 부분만 뺀 것(12/17 업체 요청 — "왼쪽 부분만 더 어두워지는 걸 빼 달라", 기본으로 살짝 어두운 건 그대로).
+   야경은 사진이 이미 어두워 더 옅게. 휴대폰 화면(위아래 막)은 그대로 */
 @media (min-width:813px){
-.hvSlide::after,.hvPhoto::after,.hvPhoto.npp::after,.hvPhoto.night::after{background:none}
-.hvTit h2{text-shadow:0 0 2px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.6),0 0 34px rgba(0,0,0,.5),0 0 70px rgba(0,0,0,.35)}
-.hvTit h2 .w>span{font-weight:400}
-.hvTit .hvSub{font-weight:500;text-shadow:0 0 2px rgba(0,0,0,.85),0 1px 8px rgba(0,0,0,.8),0 0 22px rgba(0,0,0,.6),0 0 46px rgba(0,0,0,.4)}
+.hvSlide::after,.hvPhoto::after,.hvPhoto.npp::after{background:rgba(0,0,0,.26)}
+.hvPhoto.night::after{background:rgba(4,9,34,.14)}
+.hvTit h2{text-shadow:0 1px 3px rgba(0,0,0,.35),0 2px 18px rgba(0,0,0,.45)}
+.hvTit .hvSub{text-shadow:0 1px 3px rgba(0,0,0,.6),0 2px 16px rgba(0,0,0,.55)}
 }
-/* 헤더가 투명할 때(사진·영상 위): 어두운 막이 없어져도 메뉴·로고가 읽히게 글자 뒤에만 그림자 */
-#header:not(.fix):not(:hover) .pcNav>ul>li>a,#header:not(.fix):not(:hover) .gnb .contact,#header:not(.fix):not(:hover) .gnb .language{text-shadow:0 0 2px rgba(0,0,0,.5),0 1px 8px rgba(0,0,0,.55),0 0 20px rgba(0,0,0,.35)}
-#header:not(.fix):not(:hover) .logo.imgLogo img{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(0,0,0,.3))}

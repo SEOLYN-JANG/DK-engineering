@@ -46,7 +46,8 @@
   var grid = document.querySelector('.pdGrid[data-cat]');
   if (grid) {
     DK.perf.list({ cat: grid.dataset.cat }).then(function (a) {
-      if (!a || !a.length) return;
+      a = (a || []).filter(function (x) { return !x.base; });   // 기존 실적(base)은 카드로 다시 넣지 않음
+      if (!a.length) return;
       a.sort(byDesc('ym'));
       grid.insertAdjacentHTML('afterbegin', a.map(function (x) {
         return '<li><div class="top"><em></em></div><p>' + esc(x.title) + '</p></li>';
@@ -62,6 +63,8 @@
   if (yl && window.PERF && window.yearRender) {
     DK.perf.list({ cat: yl.dataset.cat }).then(function (a) {
       if (!a || !a.length) return;
+      // 실적 전체가 data/perf.json 에 있음(기존 실적 포함). 페이지에 박힌 목록은 불러오기 전 잠깐 보이는 사본일 뿐이라 통째로 바꿈
+      PERF.length = 0;
       a.forEach(function (x) { if (x.ym && x.title) PERF.push([x.ym, x.title, x.field || '']); });
       window.yearRender();
       var n = document.querySelector('.perfIntro .title p b');
@@ -72,13 +75,25 @@
   // ---------- 전체 실적 목록 (performance.html) ----------
   if (window.PERF && window.perfRender) {
     DK.perf.list().then(function (a) {
-      if (!a || !a.length) return;
+      a = (a || []).filter(function (x) { return (x.cat === 'design' || x.cat === 'nuclear') && x.ym && x.title; });
+      if (!a.length) return;
+      PERF.length = 0;   // data/perf.json 이 실적 전체(기존 포함) → 페이지에 박힌 사본을 통째로 바꿈
       a.forEach(function (x) {
-        if (x.cat !== 'design' && x.cat !== 'nuclear') return;
         PERF.push([x.cat === 'design' ? '설계·엔지니어링' : '발전·플랜트 시공·정비', x.field || '발전 플랜트', x.ym, x.title]);
       });
       PERF.sort(function (p, q) { return q[2].localeCompare(p[2]); });
       window.perfRender();
+      // 위쪽 집계 숫자(설계·공사 × 발전 플랜트·일반건설)와 소개 문구의 건수도 실제 건수로
+      var tiles = document.querySelectorAll('.stats > div > b');
+      if (tiles.length === 4) {
+        var cnt = [0, 0, 0, 0];
+        PERF.forEach(function (p) { cnt[(p[0].indexOf('설계') === 0 ? 0 : 2) + (p[1] === '일반건설' ? 1 : 0)]++; });
+        tiles.forEach(function (b, i) { b.textContent = cnt[i]; });
+      }
+      document.querySelectorAll('.coTitle p').forEach(function (p) {
+        if (/실적 \d+건/.test(p.textContent)) p.textContent = p.textContent.replace(/실적 \d+건/, '실적 ' + PERF.length + '건');
+        else if (/^All \d+ /.test(p.textContent)) p.textContent = p.textContent.replace(/^All \d+ /, 'All ' + PERF.length + ' ');
+      });
     }, quiet);
   }
 

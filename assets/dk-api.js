@@ -274,7 +274,43 @@
     reset: function (page) { lsSet('seo', lsGet('seo', []).filter(function (x) { return x.page !== page; })); return Promise.resolve(null); }
   };
 
+  // ---------- 페이지 편집 내용 (data/pages.js — 사이트가 <script>로 바로 읽는 파일이라 JSON 앞에 변수 이름이 붙음) ----------
+  var PAGES_FILE = 'data/pages.js', PAGES_HEAD = 'window.DK_PAGES=';
+  function pagesBlank() { return { v: 1, p: {}, g: {} }; }
+  function pagesParse(txt) {
+    txt = String(txt || '').trim(); if (!txt) return pagesBlank();
+    try { var d = JSON.parse(txt.replace(/^window\.DK_PAGES\s*=\s*/, '').replace(/;\s*$/, '')); d.p = d.p || {}; d.g = d.g || {}; return d; } catch (e) { return pagesBlank(); }
+  }
+  function ghPagesRead() {
+    return fetch('https://api.github.com/repos/' + GH.repo + '/contents/' + PAGES_FILE + '?ref=' + BR, {
+      cache: 'no-store', headers: { Authorization: 'Bearer ' + ghKey(), Accept: 'application/vnd.github+json' }
+    }).then(function (r) {
+      if (r.status === 404) return { sha: null, data: pagesBlank() };
+      if (r.status === 401) { ghKeySet(''); var e = new Error('관리자 키가 맞지 않거나 만료되었습니다'); e.auth = true; throw e; }
+      if (!r.ok) throw new Error('불러오기 실패 (' + r.status + ')');
+      return r.json().then(function (j) { return { sha: j.sha, data: pagesParse(b64dec(j.content)) }; });
+    });
+  }
+  function ghPagesSave(fn, msg) {
+    function once() {
+      return ghPagesRead().then(function (f) {
+        var d = fn(f.data) || f.data, b = { message: msg || 'pages: 페이지 편집', branch: BR, content: b64enc(PAGES_HEAD + JSON.stringify(d) + ';\n') };
+        if (f.sha) b.sha = f.sha;
+        return ghReq('PUT', '/contents/' + PAGES_FILE, b).then(function () { return d; });
+      });
+    }
+    return once().catch(function (e) { if (e.status === 409 || e.status === 422) return once(); throw e; });
+  }
+  var pages = GH ? {
+    get: function () { return ghKey() ? ghPagesRead().then(function (f) { return f.data; }) : fail('관리자 로그인이 필요합니다'); },
+    save: function (fn, msg) { return ghKey() ? ghPagesSave(fn, msg) : fail('관리자 로그인이 필요합니다'); }
+  } : { // 미리보기 모드: 이 브라우저에만 저장
+    get: function () { var d = lsGet('pages', null) || pagesBlank(); d.p = d.p || {}; d.g = d.g || {}; return Promise.resolve(d); },
+    save: function (fn) { var d = lsGet('pages', null) || pagesBlank(); d.p = d.p || {}; d.g = d.g || {}; d = fn(d) || d; lsSet('pages', d); return Promise.resolve(d); }
+  };
+
   window.DK = {
+    pages: pages,
     demo: !BASE && !GH,
     gh: !!GH,
     setLogin: function (id, pw) { return GH ? lockSet(id, pw) : fail('서버 모드에서는 계정 메뉴를 쓰세요'); },

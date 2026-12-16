@@ -29,7 +29,7 @@ button{cursor:pointer}
 .demo{background:#fff8e1;border-bottom:1px solid #f3e2a9;color:#7a5b00;font-size:13px;text-align:center;padding:9px 16px}
 
 .wrap{max-width:1200px;margin:0 auto;padding:36px 32px 80px}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:28px}
+.tabs{display:grid;grid-template-columns:repeat(7,1fr);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:28px}
 .tabs button{height:54px;border:0;border-left:1px solid var(--line);background:none;font-weight:500;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button:first-child{border-left:0}
 .tabs button.on{background:var(--navy);color:#fff}
@@ -168,6 +168,7 @@ td.ops a:hover{color:var(--accent)}
   <nav class="tabs" id="tabs">
     <button data-t="inq" class="on">고객 문의 <span class="badge" id="inqBadge" hidden></span></button>
     <button data-t="perf">수행실적</button>
+    <button data-t="pages">페이지 편집</button>
     <button data-t="news">회사뉴스</button>
     <button data-t="press">보도자료</button>
     <button data-t="seo">SEO</button>
@@ -209,9 +210,10 @@ td.ops a:hover{color:var(--accent)}
       </form>
     </div>
     <div class="panel">
-      <h2>등록한 실적 <small id="perfCount"></small></h2>
-      <div class="toolbar"><select id="perfCat"><option value="">전체 구분</option><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·계측·제어 설비 제작</option><option value="rnd">원자력·에너지 기술개발</option></select><span class="cnt">기존 홈페이지 실적은 페이지에 그대로 있고, 여기서 등록한 것만 목록에 나옵니다.</span></div>
+      <h2>실적 목록 <small id="perfCount"></small></h2>
+      <div class="toolbar"><select id="perfCat"><option value="">전체 구분</option><option value="design">설계·엔지니어링</option><option value="nuclear">발전·플랜트 시공·정비</option><option value="plant">전기·계측·제어 설비 제작</option><option value="rnd">원자력·에너지 기술개발</option></select><input id="perfQ" type="search" placeholder="이름·연월 검색 (예: 고리, 2014)" style="flex:1;min-width:180px"><span class="cnt">기존 실적을 포함한 전체 목록입니다. 수정·삭제하면 1~2분 뒤 사이트에 반영됩니다.</span></div>
       <table><thead><tr><th>연월</th><th>구분</th><th class="hm">분야·묶음·기관</th><th>이름</th><th></th></tr></thead><tbody id="perfList"></tbody></table>
+      <p style="text-align:center;margin:14px 0 0"><button type="button" class="btn small" id="perfMore" hidden>더 보기</button></p>
     </div>
   </section>
 
@@ -265,6 +267,18 @@ td.ops a:hover{color:var(--accent)}
   </section>
 
   <!-- SEO -->
+  <!-- 페이지 편집: 사이트 페이지를 열어 글·사진·항목을 그 자리에서 고침 (assets/dk-edit.js) -->
+  <section data-v="pages" hidden>
+    <div class="panel">
+      <h2>페이지 편집 <small id="pgCount"></small></h2>
+      <p class="note" style="margin:0 0 16px;line-height:1.8">고칠 페이지의 <b>[한글 편집]</b> 또는 <b>[영문 편집]</b>을 누르면 새 창에서 그 페이지가 열립니다.<br>
+      글자를 눌러 고치고, 사진에 마우스를 올려 바꾸고, 항목(목록 한 줄·카드·연혁 한 줄)을 골라 복제·삭제·이동한 뒤 화면 아래 <b>[저장]</b>을 누르세요. 1~2분 뒤 사이트에 반영됩니다.<br>
+      헤더(메뉴)·푸터는 어느 페이지에서 고쳐도 모든 페이지에 함께 바뀝니다. 한글판을 고쳐도 영문판은 바뀌지 않으니 영문판은 따로 고쳐 주세요.<br>
+      수행실적 목록, 회사뉴스·보도자료 글은 위쪽의 해당 메뉴에서 고칩니다.</p>
+      <table><thead><tr><th>페이지</th><th class="hm">저장된 편집</th><th></th></tr></thead><tbody id="pgList"></tbody></table>
+    </div>
+  </section>
+
   <section data-v="seo" hidden>
     <div class="panel">
       <h2>사이트 공통</h2>
@@ -338,8 +352,8 @@ td.ops a:hover{color:var(--accent)}
   </div>
 </div>
 
-<script src="../assets/dk-config.js?v=9"></script>
-<script src="../assets/dk-api.js?v=10"></script>
+<script src="../assets/dk-config.js?v=10"></script>
+<script src="../assets/dk-api.js?v=11"></script>
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
@@ -389,6 +403,7 @@ td.ops a:hover{color:var(--accent)}
     if (v === 'board') { board = t; resetPost(); loadPosts(); }
     if (t === 'perf') loadPerf();
     if (t === 'seo') loadSeo();
+    if (t === 'pages') loadPages();
     if (t === 'set') { loadMails(); loadAccts(); }
     loadInq();
   }
@@ -462,16 +477,21 @@ td.ops a:hover{color:var(--accent)}
   });
   function loadPerf() { DK.perf.list().then(function (a) { perfs = sortDesc(a || [], 'ym'); renderPerf(); }, fail); }
   function renderPerf() {
-    var c = $('#perfCat').value, a = perfs.filter(function (x) { return !c || x.cat === c; });
+    var c = $('#perfCat').value, q = $('#perfQ').value.trim().toLowerCase();
+    var a = perfs.filter(function (x) { return (!c || x.cat === c) && (!q || ((x.title || '') + ' ' + (x.ym || '') + ' ' + (x.start || '') + ' ' + (x.field || '') + ' ' + (x.group || '') + ' ' + (x.agency || '')).toLowerCase().indexOf(q) >= 0); });
     $('#perfCount').textContent = a.length + '건';
-    $('#perfList').innerHTML = a.length ? a.map(function (x) {
+    $('#perfMore').hidden = a.length <= perfShow; $('#perfMore').textContent = '더 보기 (' + Math.min(perfShow, a.length) + ' / ' + a.length + ')';
+    $('#perfList').innerHTML = a.length ? a.slice(0, perfShow).map(function (x) {
       var when = x.cat === 'rnd' ? (x.start || '') : x.cat === 'plant' ? '-' : (x.ym || '');
       var sub = x.cat === 'plant' ? x.group : x.cat === 'rnd' ? x.agency : x.field;
       var name = (x.cat === 'plant' && x.img ? '<img src="..' + esc(x.img) + '" alt="" style="width:56px;height:38px;object-fit:cover;vertical-align:middle;margin-right:10px">' : '') + esc(x.title);
       return '<tr><td class="num">' + esc(when) + '</td><td><span class="chip c">' + esc(CAT[x.cat] || x.cat) + '</span></td><td class="hm">' + esc(sub || '') + '</td><td>' + name + '</td><td class="ops"><button data-e="' + esc(x.id) + '">수정</button><button class="del" data-d="' + esc(x.id) + '">삭제</button></td></tr>';
-    }).join('') : '<tr><td colspan="5" class="empty">등록한 실적이 없습니다.</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="empty">해당하는 실적이 없습니다.</td></tr>';
   }
-  $('#perfCat').addEventListener('change', renderPerf);
+  var perfShow = 50;
+  $('#perfCat').addEventListener('change', function () { perfShow = 50; renderPerf(); });
+  $('#perfQ').addEventListener('input', function () { perfShow = 50; renderPerf(); });
+  $('#perfMore').addEventListener('click', function () { perfShow += 100; renderPerf(); });
   function resetPerf() { editPerf = null; $('#perfForm').reset(); setMfgImg(''); syncPerfForm(); $('#perfFormTitle').textContent = '실적 등록'; $('#perfForm .primary').textContent = '등록'; $('#perfCancel').hidden = true; $('#perfForm').cat.disabled = false; }
   $('#perfCancel').addEventListener('click', resetPerf);
   $('#perfForm').addEventListener('submit', function (e) {
@@ -628,6 +648,23 @@ td.ops a:hover{color:var(--accent)}
     ['safety.html', '안전보건경영'], ['quality.html', '품질경영'], ['talent.html', '인재경영'],
     ['inquiry.html', '문의하기'], ['location.html', '오시는 길']
   ];
+  // ---------- 페이지 편집 ----------
+  var EDIT_PAGES = PAGES.concat([['clients.html', '고객사'], ['press.html', '보도자료(목록 화면)'], ['performance.html', '실적 목록(화면 문구)']]);
+  function pgN(o) { return o ? Object.keys(o.t || {}).length + Object.keys(o.c || {}).length + Object.keys(o.i || {}).length : 0; }
+  function loadPages() {
+    DK.pages.get().then(function (d) {
+      var p = d.p || {}, tot = 0;
+      $('#pgList').innerHTML = EDIT_PAGES.map(function (x) {
+        var k = pgN(p[x[0]]), e = pgN(p['en/' + x[0]]); tot += k + e;
+        var info = (k ? '한글 ' + k + '곳' : '') + (k && e ? ' · ' : '') + (e ? '영문 ' + e + '곳' : '') || '-';
+        return '<tr><td>' + esc(x[1]) + '</td><td class="hm">' + info + '</td><td class="ops"><a class="btn small" style="text-decoration:none;display:inline-block;height:auto;padding:7px 12px;line-height:1.3;color:inherit" target="_blank" rel="noopener" href="../' + x[0] + '?dkedit=1">한글 편집</a> <a class="btn small" style="text-decoration:none;display:inline-block;height:auto;padding:7px 12px;line-height:1.3;color:inherit" target="_blank" rel="noopener" href="../en/' + x[0] + '?dkedit=1">영문 편집</a></td></tr>';
+      }).join('');
+      var g = pgN(d.g);
+      $('#pgCount').textContent = '저장된 편집 ' + tot + '곳' + (g ? ' · 헤더·푸터 공통 ' + g + '곳' : '');
+    }, fail);
+  }
+  window.addEventListener('focus', function () { if (cur === 'pages') loadPages(); });
+
   var orig = {}, seoMap = {}, seoPage = null;
   function readOrig(p) { // 원래 HTML에 들어 있는 title·description
     if (orig[p]) return Promise.resolve(orig[p]);

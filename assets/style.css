@@ -1983,7 +1983,7 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .hvPhoto{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .7s ease;container-type:size;--ar:1.4993;--fx:.56}
 .hvPhoto.on{opacity:1}
 .hvPhoto.npp{--img:url(img/hero-npp.jpg?v=1);--ar:1.7174;--fx:.68;background:#2f6aa8}
-.hvPhoto.night{--img:url(img/hero-night.jpg?v=3);--ar:1.4768;background:#0a1140}
+.hvPhoto.night{--img:url(img/hero-night.jpg?v=4);--ar:1.4768;background:#0a1140}
 .hvPhoto .bg{position:absolute;inset:0;background:var(--img) left center/auto 100% no-repeat;filter:blur(36px) brightness(.72);transform:scale(1.14);transform-origin:left center}
 .hvPhoto .ph{position:absolute;top:0;right:0;height:100%;width:calc(100cqh * var(--ar));background:var(--img) center/100% 100% no-repeat;-webkit-mask:linear-gradient(90deg,transparent 0,#000 19%);mask:linear-gradient(90deg,transparent 0,#000 19%)}
 .hvPhoto.on .ph{animation:hvPhDrift 4.6s linear forwards}
@@ -2007,9 +2007,9 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 @media (min-aspect-ratio:1501/1000){
 .hvPhoto.night{--arw:2.0538;--w:max(calc(100cqw + 28px),calc(100cqh * var(--arw)));background:#0b0a1c}
 .hvPhoto.night .bg{display:none}
-.hvPhoto.night .ph{left:auto;right:-14px;top:calc((100cqh - var(--w) / var(--arw)) / 2);width:var(--w);height:calc(var(--w) / var(--arw));background-image:url(img/hero-night-wide.jpg?v=4);-webkit-mask:none;mask:none}
+.hvPhoto.night .ph{left:auto;right:-14px;top:calc((100cqh - var(--w) / var(--arw)) / 2);width:var(--w);height:calc(var(--w) / var(--arw));background-image:url(img/hero-night-wide.jpg?v=5);-webkit-mask:none;mask:none}
 /* 왼쪽은 어둠으로 덮지 않음(사진이 이어져 공장 형체가 보여야 함). 글씨가 읽히도록 아주 옅은 남색만 */
-.hvPhoto.night::after{background:linear-gradient(90deg,rgba(4,9,34,.30) 0%,rgba(4,9,34,.24) 25%,rgba(4,9,34,.10) 46%,rgba(4,9,34,0) 64%)}
+.hvPhoto.night::after{background:linear-gradient(90deg,rgba(4,9,34,.14) 0%,rgba(4,9,34,.10) 28%,rgba(4,9,34,0) 52%)}
 .hvPhoto.night.on .ph{animation:hvPhDriftC 5.4s linear forwards}
 }
 @keyframes hvPhDriftC{from{transform:translateX(14px)}to{transform:translateX(-14px)}}
@@ -2062,3 +2062,8 @@ html[lang=en] .kvCards strong,html[lang=en] .kog .pl{-webkit-hyphens:auto;hyphen
 @media (max-width:1399px){.section1.fullBleed .con.ovA{grid-template-columns:minmax(0,1fr) 320px;column-gap:44px}.section1.fullBleed .con.ovA .ovPhoto{height:440px}.bigTit.ovTit{font-size:46px}}
 @media (max-width:1100px){.section1.fullBleed .con.ovA{display:block}.section1.fullBleed .con.ovA .ovPhoto{height:320px;margin-top:40px;background-position:center 70%}.section1.fullBleed .con.ovA p{margin-top:40px}}
 @media (max-width:812px){.bigTit.ovTit{font-size:32px}.bigTit.ovTit em{font-size:12px;margin-bottom:16px}.bigTit.ovTit em::before{width:30px}.section1.fullBleed .con.ovA .ovPhoto{height:210px;margin-top:28px}.section1.fullBleed .con.ovA p{margin-top:28px}}
+
+/* 조직도 가운데 줄기: 대표이사에서 원자력사업본부까지 선 하나로 그림(본부 칸의 세로선을 따로 그리면 화면 폭에 따라 1px 어긋나 삐뚤어 보임) */
+.kogRow.div .c:nth-child(2)::before{display:none}
+.kogRow.staff::after{bottom:-82px}
+@media (max-width:812px){.kogRow.staff::after{bottom:-74px}}

@@ -1983,7 +1983,7 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 .hvPhoto{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .7s ease;container-type:size;--ar:1.4993;--fx:.56}
 .hvPhoto.on{opacity:1}
 .hvPhoto.npp{--img:url(img/hero-npp.jpg?v=1);--ar:1.7174;--fx:.68;background:#2f6aa8}
-.hvPhoto.night{--img:url(img/hero-night.jpg?v=2);background:#17143a}
+.hvPhoto.night{--img:url(img/hero-night.jpg?v=3);--ar:1.4768;background:#0a1140}
 .hvPhoto .bg{position:absolute;inset:0;background:var(--img) left center/auto 100% no-repeat;filter:blur(36px) brightness(.72);transform:scale(1.14);transform-origin:left center}
 .hvPhoto .ph{position:absolute;top:0;right:0;height:100%;width:calc(100cqh * var(--ar));background:var(--img) center/100% 100% no-repeat;-webkit-mask:linear-gradient(90deg,transparent 0,#000 19%);mask:linear-gradient(90deg,transparent 0,#000 19%)}
 .hvPhoto.on .ph{animation:hvPhDrift 4.6s linear forwards}
@@ -2005,11 +2005,11 @@ html[lang=en] .kvCards em,html[lang=en] .kog em{display:none}
 
 /* 야경 사진(넓은 화면): 양옆 검정 없이, 사진 왼쪽을 자연스럽게 이어 붙인 넓은 사진(hero-night-wide.jpg)으로 화면을 채움. 사진 본체는 높이에 맞춘 원래 크기 그대로 오른쪽에 놓임 */
 @media (min-aspect-ratio:1501/1000){
-.hvPhoto.night{--arw:2.3988;--w:max(calc(100cqw + 28px),calc(100cqh * var(--arw)));background:#0b0a1c}
+.hvPhoto.night{--arw:2.0538;--w:max(calc(100cqw + 28px),calc(100cqh * var(--arw)));background:#0b0a1c}
 .hvPhoto.night .bg{display:none}
-.hvPhoto.night .ph{left:auto;right:-14px;top:calc((100cqh - var(--w) / var(--arw)) / 2);width:var(--w);height:calc(var(--w) / var(--arw));background-image:url(img/hero-night-wide.jpg?v=3);-webkit-mask:none;mask:none}
-/* 글씨 자리(왼쪽)는 업체 시안처럼 짙은 남색으로 충분히 어둡게, 오른쪽 공장 불빛은 막 없이 그대로 */
-.hvPhoto.night::after{background:linear-gradient(90deg,rgba(4,9,34,.88) 0%,rgba(4,9,34,.78) 22%,rgba(4,9,34,.52) 42%,rgba(4,9,34,.16) 62%,rgba(4,9,34,0) 80%)}
+.hvPhoto.night .ph{left:auto;right:-14px;top:calc((100cqh - var(--w) / var(--arw)) / 2);width:var(--w);height:calc(var(--w) / var(--arw));background-image:url(img/hero-night-wide.jpg?v=4);-webkit-mask:none;mask:none}
+/* 왼쪽은 어둠으로 덮지 않음(사진이 이어져 공장 형체가 보여야 함). 글씨가 읽히도록 아주 옅은 남색만 */
+.hvPhoto.night::after{background:linear-gradient(90deg,rgba(4,9,34,.30) 0%,rgba(4,9,34,.24) 25%,rgba(4,9,34,.10) 46%,rgba(4,9,34,0) 64%)}
 .hvPhoto.night.on .ph{animation:hvPhDriftC 5.4s linear forwards}
 }
 @keyframes hvPhDriftC{from{transform:translateX(14px)}to{transform:translateX(-14px)}}

@@ -1,1 +1,1 @@
-window.DK_PAGES={"v":1,"p":{},"g":{}};
+window.DK_PAGES={"v":1,"p":{"index.html":{"c":{"1h2cb6n_4m.2":"<span class=\"w\"><span>정밀한 설계 기술로</span></span><span class=\"w\"><span><strong>전력 산업의 </strong></span></span><span class=\"w\"><span><strong>미래를 설계합니다.</strong></span></span>"},"t":{"12wc07k_1x.1":"원자력·화력·양수발전 및 산업 플랜트의 전기·계측제어 설계를 비롯해 기술검증과 엔지니어링 서비스를 제공하며, <br>다양한 프로젝트 경험을 바탕으로 전문적인 설계 역량을 이어갑니다."}}},"g":{}};
